@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +8,7 @@ import '../../../core/models/schedule_block_model.dart';
 import '../../../core/models/schedule_model.dart';
 import '../../../core/utils/sheet_text.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../providers/schedule_providers.dart';
@@ -48,6 +46,8 @@ class _EditTabState extends ConsumerState<EditTab> {
     });
     // Editing a template can change today's blocks too.
     ref.invalidate(todayScheduleProvider);
+    // Keep the OS-level weekly reminders in sync with the edited template.
+    NotificationService.instance.syncWeekReminders(ref.read(scheduleApiProvider));
   }
 
   @override
@@ -551,7 +551,7 @@ class _TimeField extends StatelessWidget {
   }
 }
 
-/// Import a schedule from spreadsheet cells (paste) or a CSV/TSV file.
+/// Import a schedule from pasted spreadsheet cells (TSV) or CSV text.
 class _ImportSheet extends ConsumerStatefulWidget {
   const _ImportSheet();
 
@@ -591,26 +591,10 @@ class _ImportSheetState extends ConsumerState<_ImportSheet> {
     _resetPreview();
   }
 
-  Future<void> _pickFile() async {
-    try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['csv', 'tsv', 'txt'],
-        withData: true,
-      );
-      final bytes = result?.files.single.bytes;
-      if (bytes == null) return;
-      _controller.text = utf8.decode(bytes, allowMalformed: true);
-      _resetPreview();
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Could not read that file. Export it as CSV (UTF-8) and try again.');
-    }
-  }
-
   Future<void> _run({required bool dryRun}) async {
     final rows = parseDelimited(_controller.text);
     if (rows.isEmpty) {
-      setState(() => _error = 'Paste some rows or pick a file first.');
+      setState(() => _error = 'Paste some rows first.');
       return;
     }
     setState(() {
@@ -664,30 +648,17 @@ class _ImportSheetState extends ConsumerState<_ImportSheet> {
             const Text('Import schedule', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             const Text(
+              'Copy the cells from Google Sheets / Excel (or the text of a CSV), then paste.\n'
               'Columns: Day, Start, End, Name, Description (a header row is optional).\n'
               'Day accepts Mon, Mon-Fri, Mon/Wed/Fri, Daily, Weekdays or Weekend. '
               'Times: 6:30, 18:00, 6h30 or 6:30 PM.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _paste,
-                    icon: const Icon(Icons.content_paste, size: 18),
-                    label: const Text('Paste'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _pickFile,
-                    icon: const Icon(Icons.upload_file, size: 18),
-                    label: const Text('Choose file'),
-                  ),
-                ),
-              ],
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _paste,
+              icon: const Icon(Icons.content_paste, size: 18),
+              label: const Text('Paste from clipboard'),
             ),
             const SizedBox(height: 12),
             TextField(

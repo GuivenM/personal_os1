@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../api/schedule_api.dart';
 import '../models/schedule_block_model.dart';
+import '../models/schedule_model.dart';
 
 /// Schedules a local notification 5 minutes before each of today's blocks
 /// (spec section 18): title = block name, body = `HH:MM – HH:MM`.
@@ -122,6 +124,79 @@ class NotificationService {
       );
     }
   }
+
+  /// Fetches the 7-day template and schedules it as WEEKLY recurring
+  /// reminders (see [scheduleForWeek]). Failures are swallowed on purpose:
+  /// if the network is down, the reminders already registered with the OS
+  /// keep firing, which is exactly what we want.
+  Future<void> syncWeekReminders(ScheduleApi api) async {
+    try {
+      final week = await api.getWeek();
+      await scheduleForWeek(week);
+    } catch (_) {}
+  }
+
+  /// Registers one repeating notification per template block, 5 minutes
+  /// before its start, repeating every week on the same weekday/time
+  /// (`DateTimeComponents.dayOfWeekAndTime`).
+  ///
+  /// Because the OS owns these alarms, they keep firing whether or not the
+  /// app is ever opened again, they survive reboots (the boot receiver in
+  /// AndroidManifest.xml re-registers them), and they never "run out":
+  /// opening the app is only needed when the template itself changes.
+  Future<void> scheduleForWeek(WeekScheduleResponse week) async {
+    if (!_initialized) await init();
+    await _plugin.cancelAll();
+
+    final now = tz.TZDateTime.now(tz.local);
+
+    for (final day in week.days) {
+      // API: 0 = Monday ... 6 = Sunday. Dart: DateTime.monday == 1.
+      final weekday = day.dayOfWeek + 1;
+
+      for (final block in day.blocks) {
+        final start = _parseTime(block.timeStart);
+        if (start == null) continue;
+        final end = _parseTime(block.timeEnd) ?? start;
+
+        // Next occurrence of this weekday at the block's start time.
+        var startAt = tz.TZDateTime(tz.local, now.year, now.month, now.day, start.$1, start.$2);
+        while (startAt.weekday != weekday) {
+          startAt = startAt.add(const Duration(days: 1));
+        }
+        // The reminder may land on the previous day for blocks starting
+        // right after midnight; the weekly repeat follows the reminder
+        // time's own weekday, so that still works.
+        var reminderAt = startAt.subtract(const Duration(minutes: 5));
+        while (!reminderAt.isAfter(now)) {
+          reminderAt = reminderAt.add(const Duration(days: 7));
+        }
+
+        await _plugin.zonedSchedule(
+          block.blockId,
+          block.name,
+          '${_format(start)} – ${_format(end)}',
+          reminderAt,
+          _blockDetails,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        );
+      }
+    }
+  }
+
+  static const NotificationDetails _blockDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'block_reminders',
+      'Block reminders',
+      channelDescription: 'Reminds you 5 minutes before each scheduled block starts.',
+      importance: Importance.high,
+      priority: Priority.high,
+      color: Color(0xFF6C5CE7),
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
 
   Future<void> cancelAll() => _plugin.cancelAll();
 

@@ -23,11 +23,12 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardAsync = ref.watch(dashboardProvider);
 
-    // Re-schedule today's block reminders every time fresh dashboard data
-    // comes in (app launch, pull-to-refresh, or after editing a block).
+    // Re-register the weekly recurring reminders every time fresh dashboard
+    // data comes in (app launch, pull-to-refresh). They keep firing without
+    // the app being opened; this just keeps them in sync with the template.
     ref.listen<AsyncValue<DashboardResponse>>(dashboardProvider, (previous, next) {
       next.whenData((dashboard) {
-        ref.read(notificationServiceProvider).scheduleForBlocks(dashboard.blocks);
+        ref.read(notificationServiceProvider).syncWeekReminders(ref.read(scheduleApiProvider));
       });
     });
 
