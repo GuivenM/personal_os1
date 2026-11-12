@@ -5,16 +5,35 @@ import '../../core/api/api_client.dart';
 import '../../core/models/dashboard_model.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/notification_service.dart';
+import '../../core/services/streak_milestones.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/loading_skeleton.dart';
 import '../../shared/widgets/status_badge.dart';
+import '../../shared/widgets/streak_celebration.dart';
 import '../health/providers/health_providers.dart';
 
 final dashboardProvider = FutureProvider.autoDispose<DashboardResponse>((ref) async {
   final api = ref.watch(dashboardApiProvider);
   return api.getDashboard();
 });
+
+/// Every 7 days of streak: in-app celebration + notification; every 28:
+/// the big version. Also shows a milestone that was reached while the app
+/// was closed (the notification already fired then, so no second one).
+Future<void> _celebrateStreak(BuildContext context, WidgetRef ref, int streak) async {
+  final storage = ref.read(storageServiceProvider);
+  final notifications = ref.read(notificationServiceProvider);
+
+  final pending = await storage.takePendingCelebration();
+  final fresh = await StreakMilestones.check(streak, storage);
+  final milestone = fresh ?? (pending == null ? null : StreakMilestone(pending));
+  if (milestone == null) return;
+
+  if (fresh != null) await notifications.showStreakCongrats(fresh);
+  if (!context.mounted) return;
+  await showStreakCelebration(context, milestone);
+}
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -29,6 +48,7 @@ class DashboardScreen extends ConsumerWidget {
     ref.listen<AsyncValue<DashboardResponse>>(dashboardProvider, (previous, next) {
       next.whenData((dashboard) {
         ref.read(notificationServiceProvider).syncWeekReminders(ref.read(scheduleApiProvider));
+        _celebrateStreak(context, ref, dashboard.streak);
       });
     });
 

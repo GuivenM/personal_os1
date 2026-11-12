@@ -9,6 +9,7 @@ import '../api/schedule_api.dart';
 import '../models/schedule_block_model.dart';
 import '../models/schedule_model.dart';
 import 'storage_service.dart';
+import 'streak_milestones.dart';
 
 /// Runs when the user taps a notification or one of its action buttons.
 ///
@@ -59,7 +60,51 @@ Future<void> _handleNotificationResponse(NotificationResponse response) async {
     await api.updateBlockStatus(logId: matches.first.logId!, status: 'done');
   } catch (_) {
     await _showDoneFailed(blockName);
+    return;
   }
+
+  // The block is validated. Separate try: a failure here (e.g. the history
+  // call) must never be reported as "couldn't mark as done".
+  try {
+    final api = ScheduleApi(ApiClient(storageService: StorageService()));
+    final storage = StorageService();
+    final history = await api.getHistory();
+    final milestone = await StreakMilestones.check(history.streak, storage);
+    if (milestone != null) {
+      // The app is closed: celebrate by notification now, and queue the
+      // in-app celebration for the next time it opens.
+      await storage.savePendingCelebration(milestone.streak);
+      final plugin = FlutterLocalNotificationsPlugin();
+      await plugin.initialize(
+        const InitializationSettings(android: AndroidInitializationSettings('ic_stat_notification')),
+      );
+      await _showStreakNotification(plugin, milestone);
+    }
+  } catch (_) {}
+}
+
+/// Congratulation notification: a normal one every 7 days, a bigger,
+/// longer one (BigText, own louder channel) every 28.
+Future<void> _showStreakNotification(FlutterLocalNotificationsPlugin plugin, StreakMilestone m) {
+  return plugin.show(
+    700000 + m.streak,
+    m.title,
+    m.message,
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        m.big ? 'streak_big' : 'streak_milestones',
+        m.big ? 'Big streak milestones' : 'Streak milestones',
+        channelDescription: m.big
+            ? 'A big celebration every 28 days of streak.'
+            : 'A congratulation every 7 days of streak.',
+        importance: m.big ? Importance.max : Importance.high,
+        priority: m.big ? Priority.max : Priority.high,
+        color: m.big ? const Color(0xFFF59E0B) : const Color(0xFF6C5CE7),
+        styleInformation: BigTextStyleInformation(m.message),
+      ),
+      iOS: const DarwinNotificationDetails(),
+    ),
+  );
 }
 
 /// The backend lives on Africa/Porto-Novo (UTC+1, no DST), same assumption
@@ -296,6 +341,12 @@ class NotificationService {
     ),
     iOS: DarwinNotificationDetails(),
   );
+
+  /// Streak congratulation (every 7 days, big one every 28).
+  Future<void> showStreakCongrats(StreakMilestone milestone) async {
+    if (!_initialized) await init();
+    await _showStreakNotification(_plugin, milestone);
+  }
 
   Future<void> cancelAll() => _plugin.cancelAll();
 

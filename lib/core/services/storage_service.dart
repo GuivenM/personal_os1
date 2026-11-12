@@ -25,6 +25,10 @@ class StorageService {
   static const _biometricKey = 'lock_biometric_enabled';
   static const _setupPromptedKey = 'lock_setup_prompted';
 
+  // Félicitations de streak (voir streak_milestones.dart)
+  static const _lastStreakKey = 'streak_last_seen';
+  static const _pendingCelebrationKey = 'streak_pending_celebration';
+
   Future<void> saveToken(String token) => _storage.write(key: _tokenKey, value: token);
 
   Future<String?> readToken() => _storage.read(key: _tokenKey);
@@ -86,6 +90,25 @@ class StorageService {
 
   Future<void> saveSetupPrompted(bool value) =>
       _storage.write(key: _setupPromptedKey, value: value.toString());
+
+  // --- Streak milestones ---------------------------------------------------
+
+  /// Last streak value we looked at (null = never checked on this install).
+  Future<int?> readLastStreak() async => int.tryParse(await _storage.read(key: _lastStreakKey) ?? '');
+
+  Future<void> saveLastStreak(int value) => _storage.write(key: _lastStreakKey, value: value.toString());
+
+  /// A milestone reached while the app was closed (celebrated by notification
+  /// only): the in-app celebration is shown the next time the app opens.
+  Future<void> savePendingCelebration(int streak) =>
+      _storage.write(key: _pendingCelebrationKey, value: streak.toString());
+
+  /// Reads and clears the pending in-app celebration, if any.
+  Future<int?> takePendingCelebration() async {
+    final value = int.tryParse(await _storage.read(key: _pendingCelebrationKey) ?? '');
+    if (value != null) await _storage.delete(key: _pendingCelebrationKey);
+    return value;
+  }
 
   /// Efface toutes les données stockées (logout complet, PIN compris).
   Future<void> clearAll() => _storage.deleteAll();

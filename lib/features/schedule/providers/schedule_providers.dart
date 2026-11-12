@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/schedule_block_model.dart';
 import '../../../core/models/schedule_model.dart';
 import '../../../core/services/auth_service.dart';
+import '../../dashboard/dashboard_screen.dart' show dashboardProvider;
 
 /// Today's blocks, with status-update logic per the spec:
 /// - if a block has no `log_id` yet, the day hasn't been initialized —
@@ -54,6 +55,10 @@ class TodayScheduleNotifier extends StateNotifier<AsyncValue<ScheduleDayResponse
         .toList();
 
     state = AsyncValue.data(current.copyWith(blocks: newBlocks));
+
+    // A block just got validated: refresh the dashboard so the streak is
+    // re-read and a 7/28-day milestone can be celebrated right away.
+    if (status == 'done') _ref.invalidate(dashboardProvider);
   }
 }
 
