@@ -108,16 +108,38 @@ class HistoryDay {
   }
 }
 
+/// Weekly streak freeze, as computed by the API (one automatic freeze per
+/// Monday–Sunday week: the first missed day of the week doesn't break the
+/// streak). `null` on a response means the API predates this feature.
+class StreakFreeze {
+  const StreakFreeze({required this.available, required this.usedThisWeek, required this.frozenDates});
+
+  final bool available;
+  final bool usedThisWeek;
+  final List<String> frozenDates;
+
+  static StreakFreeze? fromJsonOrNull(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    return StreakFreeze(
+      available: json['available'] as bool? ?? false,
+      usedThisWeek: json['used_this_week'] as bool? ?? false,
+      frozenDates: (json['frozen_dates'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+    );
+  }
+}
+
 /// GET /schedule/history
 class ScheduleHistoryResponse {
-  const ScheduleHistoryResponse({required this.streak, required this.days});
+  const ScheduleHistoryResponse({required this.streak, required this.days, this.freeze});
 
   final int streak;
   final List<HistoryDay> days;
+  final StreakFreeze? freeze;
 
   factory ScheduleHistoryResponse.fromJson(Map<String, dynamic> json) {
     return ScheduleHistoryResponse(
       streak: asInt(json['streak']),
+      freeze: StreakFreeze.fromJsonOrNull(json['freeze']),
       days: (json['days'] as List<dynamic>? ?? [])
           .map((e) => HistoryDay.fromJson(e as Map<String, dynamic>))
           .toList(),

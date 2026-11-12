@@ -5,6 +5,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/models/schedule_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/streak_freeze_note.dart';
 import '../providers/schedule_providers.dart';
 
 class HistoryTab extends ConsumerWidget {
@@ -61,12 +62,18 @@ class _HistoryList extends StatelessWidget {
             children: [
               const Text('🔥', style: TextStyle(fontSize: 24)),
               const SizedBox(width: 12),
-              Column(
+              Expanded(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('${history.streak}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                   const Text('day streak', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  if (history.freeze != null && history.streak > 0) ...[
+                    const SizedBox(height: 6),
+                    StreakFreezeNote(freeze: history.freeze, streak: history.streak),
+                  ],
                 ],
+              ),
               ),
             ],
           ),

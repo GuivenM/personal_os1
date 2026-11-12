@@ -11,6 +11,7 @@ import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/loading_skeleton.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/streak_celebration.dart';
+import '../../shared/widgets/streak_freeze_note.dart';
 import '../health/providers/health_providers.dart';
 
 final dashboardProvider = FutureProvider.autoDispose<DashboardResponse>((ref) async {
@@ -147,6 +148,10 @@ class _DashboardBody extends StatelessWidget {
             Expanded(child: _StatPill(icon: '📚', label: 'Books', value: '${dashboard.booksCount}')),
           ],
         ),
+        if (dashboard.freeze != null && dashboard.streak > 0) ...[
+          const SizedBox(height: 10),
+          StreakFreezeNote(freeze: dashboard.freeze, streak: dashboard.streak),
+        ],
         const SizedBox(height: 22),
 
         if (dashboard.activeBlock != null) ...[

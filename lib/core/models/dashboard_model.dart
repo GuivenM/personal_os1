@@ -1,4 +1,5 @@
 import 'schedule_block_model.dart';
+import 'schedule_model.dart' show StreakFreeze;
 import '../utils/json_parsing.dart';
 
 export 'schedule_block_model.dart' show ScheduleBlock;
@@ -75,6 +76,7 @@ class DashboardResponse {
     required this.greeting,
     required this.vision,
     required this.streak,
+    this.freeze,
     required this.blocksDone,
     required this.blocksTotal,
     required this.blocks,
@@ -90,6 +92,7 @@ class DashboardResponse {
   final String greeting;
   final String vision;
   final int streak;
+  final StreakFreeze? freeze;
   final int blocksDone;
   final int blocksTotal;
   final List<ScheduleBlock> blocks;
@@ -106,6 +109,7 @@ class DashboardResponse {
       greeting: json['greeting'] as String? ?? '',
       vision: json['vision'] as String? ?? '',
       streak: asInt(json['streak']),
+      freeze: StreakFreeze.fromJsonOrNull(json['freeze']),
       blocksDone: asInt(json['blocks_done']),
       blocksTotal: asInt(json['blocks_total']),
       blocks: (json['blocks'] as List<dynamic>? ?? [])
