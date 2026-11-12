@@ -4,9 +4,95 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../api/api_client.dart';
 import '../api/schedule_api.dart';
 import '../models/schedule_block_model.dart';
 import '../models/schedule_model.dart';
+import 'storage_service.dart';
+
+/// Runs when the user taps a notification or one of its action buttons.
+///
+/// Must be a top-level function annotated as an entry point: when the app
+/// is closed, Android starts a headless Dart isolate just for this call.
+/// That isolate has no Riverpod and no UI, so it builds its own API client
+/// (token comes from secure storage, same as in the app).
+@pragma('vm:entry-point')
+void notificationTapBackground(NotificationResponse response) {
+  _handleNotificationResponse(response);
+}
+
+const String _actionDone = 'done';
+
+Future<void> _handleNotificationResponse(NotificationResponse response) async {
+  if (response.actionId != _actionDone) return; // plain tap: just opens the app
+  final payload = response.payload;
+  if (payload == null) return;
+
+  // Payload format: "<blockId>|<dayOffset>|<blockName>". dayOffset is 1 when
+  // the reminder fired the evening before a block that starts just after
+  // midnight, so the block belongs to "tomorrow".
+  final parts = payload.split('|');
+  final blockId = int.tryParse(parts.first);
+  if (blockId == null) return;
+  final dayOffset = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+  final blockName = parts.length > 2 ? parts.sublist(2).join('|') : 'block';
+
+  try {
+    final api = ScheduleApi(ApiClient(storageService: StorageService()));
+    final date = _todayInBenin(plusDays: dayOffset);
+
+    var day = await api.getSchedule(date: date);
+    var matches = day.blocks.where((b) => b.blockId == blockId).toList();
+    if (matches.isEmpty) throw StateError('Block not found for $date');
+
+    // Same rule as TodayScheduleNotifier.setStatus: no log_id yet means the
+    // day hasn't been initialized.
+    if (matches.first.logId == null) {
+      await api.initDay(date: date);
+      day = await api.getSchedule(date: date);
+      matches = day.blocks.where((b) => b.blockId == blockId).toList();
+      if (matches.isEmpty || matches.first.logId == null) {
+        throw StateError('Could not initialize $date');
+      }
+    }
+
+    await api.updateBlockStatus(logId: matches.first.logId!, status: 'done');
+  } catch (_) {
+    await _showDoneFailed(blockName);
+  }
+}
+
+/// The backend lives on Africa/Porto-Novo (UTC+1, no DST), same assumption
+/// as [NotificationService.init]. Computed by hand so the headless isolate
+/// doesn't need to load the timezone database.
+String _todayInBenin({int plusDays = 0}) {
+  final d = DateTime.now().toUtc().add(Duration(hours: 1, days: plusDays));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+/// Tells the user the tap didn't register (offline, expired session...) so
+/// they don't wrongly believe the block was validated.
+Future<void> _showDoneFailed(String blockName) async {
+  final plugin = FlutterLocalNotificationsPlugin();
+  await plugin.initialize(
+    const InitializationSettings(android: AndroidInitializationSettings('ic_stat_notification')),
+  );
+  await plugin.show(
+    888888,
+    "Couldn't mark \"$blockName\" as done",
+    'Open the app to validate it manually.',
+    const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'block_reminders',
+        'Block reminders',
+        importance: Importance.high,
+        priority: Priority.high,
+        color: Color(0xFF6C5CE7),
+      ),
+    ),
+  );
+}
 
 /// Schedules a local notification 5 minutes before each of today's blocks
 /// (spec section 18): title = block name, body = `HH:MM – HH:MM`.
@@ -59,6 +145,8 @@ class NotificationService {
     );
     await _plugin.initialize(
       const InitializationSettings(android: androidSettings, iOS: iosSettings),
+      onDidReceiveNotificationResponse: _handleNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     await _requestPermissions();
@@ -181,11 +269,14 @@ class NotificationService {
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+          payload: '${block.blockId}|${reminderAt.weekday == weekday ? 0 : 1}|${block.name}',
         );
       }
     }
   }
 
+  /// The "Done" button validates the block straight from the notification
+  /// (see [notificationTapBackground]) without opening the app.
   static const NotificationDetails _blockDetails = NotificationDetails(
     android: AndroidNotificationDetails(
       'block_reminders',
@@ -194,6 +285,14 @@ class NotificationService {
       importance: Importance.high,
       priority: Priority.high,
       color: Color(0xFF6C5CE7),
+      actions: <AndroidNotificationAction>[
+        AndroidNotificationAction(
+          _actionDone,
+          'Done',
+          showsUserInterface: false,
+          cancelNotification: true,
+        ),
+      ],
     ),
     iOS: DarwinNotificationDetails(),
   );
