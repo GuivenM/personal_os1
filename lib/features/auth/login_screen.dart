@@ -16,16 +16,76 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+  final _serverController = TextEditingController();
 
   bool _isSubmitting = false;
   bool _obscurePassword = true;
+  bool _signUp = false;
   String? _errorText;
+  String? _serverMessage;
+
+  /// `open`, `invite` or `closed`; null while unknown / server unreachable.
+  /// "Create an account" is only offered when the server says `open`.
+  String? _registrationMode;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadServer();
+  }
 
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _confirmController.dispose();
+    _serverController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadServer() async {
+    final saved = await ref.read(storageServiceProvider).readServerUrl();
+    if (mounted) _serverController.text = saved ?? '';
+    await _checkServer(silent: true);
+  }
+
+  /// Asks the server what it allows; doubles as a "can I reach it?" test.
+  Future<void> _checkServer({bool silent = false}) async {
+    try {
+      final mode = await ref.read(authApiProvider).registrationMode();
+      if (!mounted) return;
+      setState(() {
+        _registrationMode = mode;
+        if (mode != 'open') _signUp = false;
+        _serverMessage = silent ? null : 'Connected.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _registrationMode = null;
+        _signUp = false;
+        _serverMessage = silent ? null : "Can't reach this server.";
+      });
+    }
+  }
+
+  Future<void> _saveServer() async {
+    final storage = ref.read(storageServiceProvider);
+    final raw = _serverController.text.trim();
+
+    if (raw.isEmpty) {
+      await storage.deleteServerUrl(); // back to the built-in server
+    } else {
+      final url = ApiClient.normalizeUrl(raw);
+      if (url == null) {
+        setState(() => _serverMessage = 'That does not look like a valid address.');
+        return;
+      }
+      await storage.saveServerUrl(url);
+      _serverController.text = url;
+    }
+    await _checkServer();
   }
 
   Future<void> _submit() async {
@@ -37,13 +97,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      await ref.read(authServiceProvider.notifier).login(
-            username: _usernameController.text.trim(),
-            password: _passwordController.text,
-          );
+      final auth = ref.read(authServiceProvider.notifier);
+      if (_signUp) {
+        await auth.register(
+          username: _usernameController.text.trim(),
+          password: _passwordController.text,
+        );
+      } else {
+        await auth.login(
+          username: _usernameController.text.trim(),
+          password: _passwordController.text,
+        );
+      }
       // Navigation is handled by the router redirect once auth state changes.
     } on ApiException catch (e) {
-      setState(() => _errorText = e.message);
+      setState(() => _errorText = e.toString());
     } catch (_) {
       setState(() => _errorText = 'Something went wrong. Please try again.');
     } finally {
@@ -75,7 +143,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Build your life with intention.',
+                    _signUp ? 'Create your account.' : 'Build your life with intention.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
@@ -91,8 +159,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       prefixIcon: Icon(Icons.person_outline),
                     ),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Enter your username';
+                      final v = value?.trim() ?? '';
+                      if (v.isEmpty) return 'Enter your username';
+                      if (_signUp && !RegExp(r'^[A-Za-z0-9_.-]{3,32}$').hasMatch(v)) {
+                        return '3–32 characters: letters, digits, _ . -';
                       }
                       return null;
                     },
@@ -101,9 +171,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => _submit(),
+                    textInputAction: _signUp ? TextInputAction.next : TextInputAction.done,
+                    autofillHints: [_signUp ? AutofillHints.newPassword : AutofillHints.password],
+                    onFieldSubmitted: (_) {
+                      if (!_signUp) _submit();
+                    },
                     decoration: InputDecoration(
                       labelText: 'Password',
                       prefixIcon: const Icon(Icons.lock_outline),
@@ -113,12 +185,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Enter your password';
-                      }
+                      if (value == null || value.isEmpty) return 'Enter your password';
+                      if (_signUp && value.length < 8) return 'At least 8 characters';
                       return null;
                     },
                   ),
+                  if (_signUp) ...[
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _confirmController,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _submit(),
+                      decoration: const InputDecoration(
+                        labelText: 'Confirm password',
+                        prefixIcon: Icon(Icons.lock_outline),
+                      ),
+                      validator: (value) => value != _passwordController.text ? 'Passwords do not match' : null,
+                    ),
+                  ],
                   if (_errorText != null) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -136,7 +221,51 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             width: 22,
                             child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                           )
-                        : const Text('Log in'),
+                        : Text(_signUp ? 'Create account' : 'Log in'),
+                  ),
+                  if (_registrationMode == 'open') ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _isSubmitting
+                          ? null
+                          : () => setState(() {
+                                _signUp = !_signUp;
+                                _errorText = null;
+                              }),
+                      child: Text(_signUp ? 'I already have an account' : 'Create an account'),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Theme(
+                    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                    child: ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      childrenPadding: const EdgeInsets.only(bottom: 8),
+                      title: const Text('Server', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                      children: [
+                        TextField(
+                          controller: _serverController,
+                          keyboardType: TextInputType.url,
+                          autocorrect: false,
+                          decoration: InputDecoration(
+                            labelText: 'Server address',
+                            hintText: ApiClient.defaultBaseUrl,
+                            helperText: 'Leave empty to use the default server.',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            OutlinedButton(onPressed: _saveServer, child: const Text('Save & test')),
+                            const SizedBox(width: 12),
+                            if (_serverMessage != null)
+                              Expanded(
+                                child: Text(_serverMessage!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

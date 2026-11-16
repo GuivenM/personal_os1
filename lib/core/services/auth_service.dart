@@ -14,6 +14,7 @@ import '../api/schedule_api.dart';
 import '../api/spiritual_api.dart';
 import '../api/vision_api.dart';
 import '../models/user_model.dart';
+import 'device_timezone.dart';
 import 'storage_service.dart';
 
 /// --- Core providers -------------------------------------------------
@@ -140,6 +141,7 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       final user = await _authApi.me();
       state = AuthState(status: AuthStatus.authenticated, user: user);
+      _syncTimezone();
     } catch (_) {
       await _storage.deleteToken();
       state = const AuthState(status: AuthStatus.unauthenticated);
@@ -153,6 +155,7 @@ class AuthService extends StateNotifier<AuthState> {
       final result = await _authApi.refresh();
       await _storage.saveToken(result.token);
       state = AuthState(status: AuthStatus.authenticated, user: result.user);
+      _syncTimezone();
     } on ApiException catch (e) {
       // 401: the token itself expired. ApiClient already cleared it and
       // called _forceLogout, so the password screen is showing.
@@ -179,6 +182,7 @@ class AuthService extends StateNotifier<AuthState> {
       await _storage.saveToken(result.token);
       await _storage.saveUsername(result.user.username);
       state = AuthState(status: AuthStatus.authenticated, user: result.user);
+      _syncTimezone();
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
       rethrow;
@@ -188,7 +192,11 @@ class AuthService extends StateNotifier<AuthState> {
   Future<void> register({required String username, required String password}) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
-      final result = await _authApi.register(username: username, password: password);
+      final result = await _authApi.register(
+        username: username,
+        password: password,
+        timezone: await deviceTimezone(),
+      );
       await _storage.saveToken(result.token);
       await _storage.saveUsername(result.user.username);
       state = AuthState(status: AuthStatus.authenticated, user: result.user);
@@ -206,6 +214,15 @@ class AuthService extends StateNotifier<AuthState> {
     }
     await _storage.clearAll();
     state = const AuthState(status: AuthStatus.unauthenticated);
+  }
+
+  /// Best-effort: keeps the server's idea of "today" aligned with the device.
+  /// Older servers answer 404/501, which is fine.
+  Future<void> _syncTimezone() async {
+    try {
+      final tz = await deviceTimezone();
+      if (tz != null) await _authApi.setTimezone(tz);
+    } catch (_) {}
   }
 
   void _forceLogout() {

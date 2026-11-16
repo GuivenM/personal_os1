@@ -15,7 +15,7 @@ class MusicScreen extends ConsumerWidget {
     final sessionsAsync = ref.watch(musicProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Music · Zixe')),
+      appBar: AppBar(title: const Text('Music')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => showModalBottomSheet(
           context: context,

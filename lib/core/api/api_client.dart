@@ -34,10 +34,30 @@ class ApiException implements Exception {
 class ApiClient {
   ApiClient({
     required StorageService storageService,
-    this.baseUrl = 'https://test.greentechnos.com/api',
+    this.baseUrl = defaultBaseUrl,
     http.Client? httpClient,
   })  : _storage = storageService,
         _http = httpClient ?? http.Client();
+
+  /// Built-in server. Override at build time with
+  /// `--dart-define=API_BASE_URL=https://your.server/api`, or at runtime from
+  /// the login screen ("Server"), which is stored on the device.
+  static const String defaultBaseUrl =
+      String.fromEnvironment('API_BASE_URL', defaultValue: 'https://test.greentechnos.com/api');
+
+  /// Turns whatever the user typed into a clean base URL
+  /// (adds https://, drops trailing slashes). Null if it isn't usable.
+  static String? normalizeUrl(String input) {
+    var url = input.trim();
+    if (url.isEmpty) return null;
+    if (!url.contains('://')) url = 'https://$url';
+    while (url.endsWith('/')) {
+      url = url.substring(0, url.length - 1);
+    }
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasAuthority || (uri.scheme != 'https' && uri.scheme != 'http')) return null;
+    return url;
+  }
 
   final String baseUrl;
   final StorageService _storage;
@@ -48,11 +68,14 @@ class ApiClient {
   /// l'état d'authentification et de rediriger vers /login.
   void Function()? onUnauthorized;
 
-  Uri _uri(String path, [Map<String, dynamic>? query]) {
+  /// Server chosen by the user, else the built-in one.
+  Future<String> _currentBase() async => (await _storage.readServerUrl()) ?? baseUrl;
+
+  Uri _uri(String base, String path, [Map<String, dynamic>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
     final cleanQuery = query?.map((k, v) => MapEntry(k, v?.toString()))
       ?..removeWhere((k, v) => v == null);
-    return Uri.parse('$baseUrl$normalized').replace(
+    return Uri.parse('$base$normalized').replace(
       queryParameters: (cleanQuery == null || cleanQuery.isEmpty)
           ? null
           : cleanQuery.cast<String, String>(),
@@ -69,22 +92,23 @@ class ApiClient {
   }
 
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) {
-    return _send('GET', _uri(path, query));
+    return _send('GET', path, query: query);
   }
 
   Future<dynamic> post(String path, {Object? body}) {
-    return _send('POST', _uri(path), body: body);
+    return _send('POST', path, body: body);
   }
 
   Future<dynamic> put(String path, {Object? body}) {
-    return _send('PUT', _uri(path), body: body);
+    return _send('PUT', path, body: body);
   }
 
   Future<dynamic> delete(String path, {Object? body}) {
-    return _send('DELETE', _uri(path), body: body);
+    return _send('DELETE', path, body: body);
   }
 
-  Future<dynamic> _send(String method, Uri uri, {Object? body}) async {
+  Future<dynamic> _send(String method, String path, {Map<String, dynamic>? query, Object? body}) async {
+    final uri = _uri(await _currentBase(), path, query);
     final headers = await _headers();
     http.Response response;
 

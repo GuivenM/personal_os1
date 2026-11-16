@@ -10,6 +10,7 @@ import '../api/schedule_api.dart';
 import '../models/schedule_block_model.dart';
 import '../models/quit_model.dart';
 import '../models/schedule_model.dart';
+import 'device_timezone.dart';
 import 'storage_service.dart';
 import 'streak_milestones.dart';
 
@@ -42,7 +43,7 @@ Future<void> _handleNotificationResponse(NotificationResponse response) async {
 
   try {
     final api = ScheduleApi(ApiClient(storageService: StorageService()));
-    final date = _todayInBenin(plusDays: dayOffset);
+    final date = _localDate(plusDays: dayOffset);
 
     var day = await api.getSchedule(date: date);
     var matches = day.blocks.where((b) => b.blockId == blockId).toList();
@@ -109,13 +110,23 @@ Future<void> _showStreakNotification(FlutterLocalNotificationsPlugin plugin, Str
   );
 }
 
-/// The backend lives on Africa/Porto-Novo (UTC+1, no DST), same assumption
-/// as [NotificationService.init]. Computed by hand so the headless isolate
-/// doesn't need to load the timezone database.
-String _todayInBenin({int plusDays = 0}) {
-  final d = DateTime.now().toUtc().add(Duration(hours: 1, days: plusDays));
+/// "Today" on the DEVICE's clock, which is what the user means by today.
+/// Plain DateTime so the headless isolate doesn't need the timezone database.
+String _localDate({int plusDays = 0}) {
+  final now = DateTime.now();
+  final d = DateTime(now.year, now.month, now.day + plusDays);
   String two(int n) => n.toString().padLeft(2, '0');
   return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+/// Last-resort timezone guess when the device's IANA name can't be read:
+/// any zone whose offset right now equals the device's.
+tz.Location _guessLocationByOffset() {
+  final offset = DateTime.now().timeZoneOffset;
+  for (final location in tz.timeZoneDatabase.locations.values) {
+    if (tz.TZDateTime.now(location).timeZoneOffset == offset) return location;
+  }
+  return tz.UTC;
 }
 
 /// Tells the user the tap didn't register (offline, expired session...) so
@@ -164,19 +175,16 @@ class NotificationService {
     _initialized = true;
 
     tz_data.initializeTimeZones();
+    // Reminders must follow the user's own clock: use the device timezone,
+    // fall back to the zone whose current offset matches the device's, and
+    // only then to UTC (the `timezone` package default).
     try {
-      // This is a personal, single-user app whose backend is fixed to
-      // Africa/Porto-Novo (UTC+1, no DST — see the spec's server timezone
-      // note), so there's no need for a native plugin to detect the
-      // device's timezone dynamically. Hardcoding it also avoids a class
-      // of Gradle/Kotlin-toolchain build issues those plugins tend to
-      // bring in. If you ever use the app while traveling and want
-      // reminders to follow local device time instead, say so and I'll
-      // swap this for dynamic detection.
-      tz.setLocalLocation(tz.getLocation('Africa/Porto-Novo'));
+      final name = await deviceTimezone();
+      tz.setLocalLocation(name != null ? tz.getLocation(name) : _guessLocationByOffset());
     } catch (_) {
-      // Fall back to whatever the `timezone` package defaults to (UTC)
-      // rather than crashing if that zone name is ever unavailable.
+      try {
+        tz.setLocalLocation(_guessLocationByOffset());
+      } catch (_) {}
     }
 
     // A dedicated flat white silhouette, not the full-color launcher

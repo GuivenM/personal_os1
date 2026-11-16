@@ -16,6 +16,7 @@ class StorageService {
 
   static const _tokenKey = 'auth_token';
   static const _usernameKey = 'auth_username';
+  static const _serverUrlKey = 'server_url';
 
   // Verrouillage par PIN / empreinte
   static const _pinHashKey = 'lock_pin_hash';
@@ -111,5 +112,20 @@ class StorageService {
   }
 
   /// Efface toutes les données stockées (logout complet, PIN compris).
-  Future<void> clearAll() => _storage.deleteAll();
+  /// Wipes everything except the server address: logging out must not make
+  /// the user type the server URL again.
+  Future<void> clearAll() async {
+    final server = await readServerUrl();
+    await _storage.deleteAll();
+    if (server != null) await saveServerUrl(server);
+  }
+
+  // --- Server -------------------------------------------------------------
+
+  /// Custom API base URL chosen on the login screen (null = built-in default).
+  Future<String?> readServerUrl() => _storage.read(key: _serverUrlKey);
+
+  Future<void> saveServerUrl(String url) => _storage.write(key: _serverUrlKey, value: url);
+
+  Future<void> deleteServerUrl() => _storage.delete(key: _serverUrlKey);
 }

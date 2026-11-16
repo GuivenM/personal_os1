@@ -29,12 +29,26 @@ class AuthApi {
     return AuthResult.fromJson(json as Map<String, dynamic>);
   }
 
-  Future<AuthResult> register({required String username, required String password}) async {
+  Future<AuthResult> register({required String username, required String password, String? timezone}) async {
     final json = await _client.post('/auth/register', body: {
       'username': username,
       'password': password,
+      if (timezone != null) 'timezone': timezone,
     });
     return AuthResult.fromJson(json as Map<String, dynamic>);
+  }
+
+  /// GET /auth/config — who can create an account on this server:
+  /// `open` (anyone), `invite` (only logged-in users) or `closed`.
+  Future<String> registrationMode() async {
+    final json = await _client.get('/auth/config');
+    return (json as Map<String, dynamic>)['registration'] as String? ?? 'invite';
+  }
+
+  /// POST /auth/timezone — tells the server the device's IANA timezone so
+  /// "today" and streaks follow the user's own day.
+  Future<void> setTimezone(String timezone) async {
+    await _client.post('/auth/timezone', body: {'timezone': timezone});
   }
 
   Future<void> logout() async {
