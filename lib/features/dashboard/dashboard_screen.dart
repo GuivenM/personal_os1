@@ -49,6 +49,7 @@ class DashboardScreen extends ConsumerWidget {
     ref.listen<AsyncValue<DashboardResponse>>(dashboardProvider, (previous, next) {
       next.whenData((dashboard) {
         ref.read(notificationServiceProvider).syncWeekReminders(ref.read(scheduleApiProvider));
+        ref.read(notificationServiceProvider).syncQuitReminders(ref.read(quitApiProvider));
         _celebrateStreak(context, ref, dashboard.streak);
       });
     });

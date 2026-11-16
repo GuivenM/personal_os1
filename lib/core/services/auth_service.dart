@@ -8,6 +8,7 @@ import '../api/health_api.dart';
 import '../api/journal_api.dart';
 import '../api/learning_api.dart';
 import '../api/music_api.dart';
+import '../api/quit_api.dart';
 import '../api/recap_api.dart';
 import '../api/schedule_api.dart';
 import '../api/spiritual_api.dart';
@@ -53,6 +54,10 @@ final journalApiProvider = Provider<JournalApi>((ref) {
 
 final learningApiProvider = Provider<LearningApi>((ref) {
   return LearningApi(ref.watch(apiClientProvider));
+});
+
+final quitApiProvider = Provider<QuitApi>((ref) {
+  return QuitApi(ref.watch(apiClientProvider));
 });
 
 final musicApiProvider = Provider<MusicApi>((ref) {

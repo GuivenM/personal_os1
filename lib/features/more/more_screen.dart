@@ -11,6 +11,7 @@ import '../health/health_screen.dart';
 import '../journal/journal_screen.dart';
 import '../learning/learning_screen.dart';
 import '../music/music_screen.dart';
+import '../quit/quit_screen.dart';
 import '../recap/recap_screen.dart';
 import '../spiritual/spiritual_screen.dart';
 import '../vision/vision_screen.dart';
@@ -29,6 +30,7 @@ final _items = <_MoreItem>[
   _MoreItem(label: 'Learning', icon: Icons.school_outlined, builder: (context) => const LearningScreen()),
   _MoreItem(label: 'Music · Zixe', icon: Icons.music_note_outlined, builder: (context) => const MusicScreen()),
   _MoreItem(label: 'Health', icon: Icons.favorite_outline, builder: (context) => const HealthScreen()),
+  _MoreItem(label: 'Quit tracker', icon: Icons.shield_outlined, builder: (context) => const QuitScreen()),
   _MoreItem(label: 'Spiritual', icon: Icons.self_improvement_outlined, builder: (context) => const SpiritualScreen()),
   const _MoreItem(label: 'Network', icon: Icons.people_outline),
   _MoreItem(label: 'Monthly AI recap', icon: Icons.auto_awesome_outlined, builder: (context) => const RecapScreen()),

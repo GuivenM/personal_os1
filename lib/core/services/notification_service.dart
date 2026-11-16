@@ -5,8 +5,10 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../api/api_client.dart';
+import '../api/quit_api.dart';
 import '../api/schedule_api.dart';
 import '../models/schedule_block_model.dart';
+import '../models/quit_model.dart';
 import '../models/schedule_model.dart';
 import 'storage_service.dart';
 import 'streak_milestones.dart';
@@ -279,7 +281,11 @@ class NotificationService {
   /// opening the app is only needed when the template itself changes.
   Future<void> scheduleForWeek(WeekScheduleResponse week) async {
     if (!_initialized) await init();
-    await _plugin.cancelAll();
+    // Only clear the block reminders (ids below 700000) so the quit-tracker
+    // milestones (ids from 800000) survive a weekly resync.
+    for (final p in await _plugin.pendingNotificationRequests()) {
+      if (p.id < 700000) await _plugin.cancel(p.id);
+    }
 
     final now = tz.TZDateTime.now(tz.local);
 
@@ -341,6 +347,60 @@ class NotificationService {
     ),
     iOS: DarwinNotificationDetails(),
   );
+
+  static const int _quitIdBase = 800000;
+
+  /// Fetches the quit trackers and schedules their milestone notifications.
+  /// Errors are swallowed (older API, offline): existing alarms keep firing.
+  Future<void> syncQuitReminders(QuitApi api) async {
+    try {
+      await scheduleQuitMilestones(await api.list());
+    } catch (_) {}
+  }
+
+  /// One notification per FUTURE milestone of each active tracker, scheduled
+  /// at the exact moment it is reached (quit time + N days). The OS owns the
+  /// alarms, so they fire even if the app is never opened again.
+  ///
+  /// Wording is deliberately neutral (no tracker name, hidden content on the
+  /// lock screen): this is sensitive information.
+  Future<void> scheduleQuitMilestones(List<QuitTracker> trackers) async {
+    if (!_initialized) await init();
+
+    for (final p in await _plugin.pendingNotificationRequests()) {
+      if (p.id >= _quitIdBase && p.id < 888888) await _plugin.cancel(p.id);
+    }
+
+    final now = tz.TZDateTime.now(tz.local);
+    for (final t in trackers.where((t) => t.active)) {
+      for (var i = 0; i < quitMilestones.length; i++) {
+        final days = quitMilestones[i];
+        final at = tz.TZDateTime.from(t.quitAt.add(Duration(days: days)), tz.local);
+        if (!at.isAfter(now)) continue;
+
+        await _plugin.zonedSchedule(
+          _quitIdBase + t.id * 100 + i,
+          '🏆 Milestone reached',
+          days == 1 ? 'One full day. This is how it starts.' : '$days days. Keep going.',
+          at,
+          const NotificationDetails(
+            android: AndroidNotificationDetails(
+              'quit_milestones',
+              'Quit tracker milestones',
+              channelDescription: 'Celebrates each milestone of your quit tracker, the moment it is reached.',
+              importance: Importance.high,
+              priority: Priority.high,
+              color: Color(0xFFF59E0B),
+              visibility: NotificationVisibility.private,
+            ),
+            iOS: DarwinNotificationDetails(),
+          ),
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        );
+      }
+    }
+  }
 
   /// Streak congratulation (every 7 days, big one every 28).
   Future<void> showStreakCongrats(StreakMilestone milestone) async {
