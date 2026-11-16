@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/models/app_module.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -22,6 +23,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isSubmitting = false;
   bool _obscurePassword = true;
   bool _signUp = false;
+
+  /// Modules ticked in the sign-up picker (changeable later in More → Choose modules).
+  final Set<AppModule> _chosenModules = {
+    for (final m in AppModule.values)
+      if (m.onByDefaultAtSignup) m,
+  };
   String? _errorText;
   String? _serverMessage;
 
@@ -102,6 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         await auth.register(
           username: _usernameController.text.trim(),
           password: _passwordController.text,
+          modules: _chosenModules,
         );
       } else {
         await auth.login(
@@ -202,6 +210,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         prefixIcon: Icon(Icons.lock_outline),
                       ),
                       validator: (value) => value != _passwordController.text ? 'Passwords do not match' : null,
+                    ),
+                    Theme(
+                      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                      child: ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        childrenPadding: EdgeInsets.zero,
+                        title: const Text(
+                          'What do you want to use?',
+                          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                        ),
+                        subtitle: Text(
+                          '${_chosenModules.length} of ${AppModule.values.length} optional modules · change anytime',
+                          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                        ),
+                        children: [
+                          for (final m in AppModule.values)
+                            CheckboxListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              activeColor: AppColors.violet,
+                              value: _chosenModules.contains(m),
+                              onChanged: (on) => setState(() => on == true ? _chosenModules.add(m) : _chosenModules.remove(m)),
+                              title: Text(m.label),
+                              subtitle: Text(m.description, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                            ),
+                        ],
+                      ),
                     ),
                   ],
                   if (_errorText != null) ...[

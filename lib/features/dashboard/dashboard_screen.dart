@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/models/app_module.dart';
 import '../../core/models/dashboard_model.dart';
 import '../../core/services/auth_service.dart';
+import '../../core/services/modules_provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/streak_milestones.dart';
 import '../../core/theme/app_theme.dart';
@@ -49,7 +51,12 @@ class DashboardScreen extends ConsumerWidget {
     ref.listen<AsyncValue<DashboardResponse>>(dashboardProvider, (previous, next) {
       next.whenData((dashboard) {
         ref.read(notificationServiceProvider).syncWeekReminders(ref.read(scheduleApiProvider));
-        ref.read(notificationServiceProvider).syncQuitReminders(ref.read(quitApiProvider));
+        if (ref.read(enabledModulesProvider).contains(AppModule.quit)) {
+          ref.read(notificationServiceProvider).syncQuitReminders(ref.read(quitApiProvider));
+        } else {
+          // Module switched off: drop any milestone notification still pending.
+          ref.read(notificationServiceProvider).scheduleQuitMilestones([]);
+        }
         _celebrateStreak(context, ref, dashboard.streak);
       });
     });
@@ -102,13 +109,14 @@ class _DashboardError extends StatelessWidget {
   }
 }
 
-class _DashboardBody extends StatelessWidget {
+class _DashboardBody extends ConsumerWidget {
   const _DashboardBody({required this.dashboard});
 
   final DashboardResponse dashboard;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final modules = ref.watch(enabledModulesProvider);
     final remaining = dashboard.blocksTotal - dashboard.blocksDone;
 
     return ListView(
@@ -126,7 +134,7 @@ class _DashboardBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        if (dashboard.vision.isNotEmpty) ...[
+        if (modules.contains(AppModule.vision) && dashboard.vision.isNotEmpty) ...[
           GlassCard(
             child: Text(
               dashboard.vision,
@@ -143,10 +151,14 @@ class _DashboardBody extends StatelessWidget {
         Row(
           children: [
             Expanded(child: _StatPill(icon: '🔥', label: 'Streak', value: '${dashboard.streak}')),
-            const SizedBox(width: 10),
-            Expanded(child: _StatPill(icon: '📁', label: 'Projects', value: '${dashboard.projectsCount}')),
-            const SizedBox(width: 10),
-            Expanded(child: _StatPill(icon: '📚', label: 'Books', value: '${dashboard.booksCount}')),
+            if (dashboard.projectsCount > 0) ...[
+              const SizedBox(width: 10),
+              Expanded(child: _StatPill(icon: '📁', label: 'Projects', value: '${dashboard.projectsCount}')),
+            ],
+            if (modules.contains(AppModule.books)) ...[
+              const SizedBox(width: 10),
+              Expanded(child: _StatPill(icon: '📚', label: 'Books', value: '${dashboard.booksCount}')),
+            ],
           ],
         ),
         if (dashboard.freeze != null && dashboard.streak > 0) ...[
@@ -181,19 +193,21 @@ class _DashboardBody extends StatelessWidget {
           const SizedBox(height: 22),
         ],
 
-        _SectionTitle('Health'),
-        const SizedBox(height: 10),
-        GlassCard(
-          child: Row(
-            children: [
-              Expanded(child: _HealthChip(label: 'Sleep', field: 'sleep', ok: dashboard.health.sleepOk, icon: Icons.bedtime_outlined)),
-              const SizedBox(width: 10),
-              Expanded(child: _HealthChip(label: 'Exercise', field: 'exercise', ok: dashboard.health.exerciseOk, icon: Icons.fitness_center)),
-              const SizedBox(width: 10),
-              Expanded(child: _HealthChip(label: 'Food', field: 'food', ok: dashboard.health.foodOk, icon: Icons.restaurant_outlined)),
-            ],
+        if (modules.contains(AppModule.health)) ...[
+          _SectionTitle('Health'),
+          const SizedBox(height: 10),
+          GlassCard(
+            child: Row(
+              children: [
+                Expanded(child: _HealthChip(label: 'Sleep', field: 'sleep', ok: dashboard.health.sleepOk, icon: Icons.bedtime_outlined)),
+                const SizedBox(width: 10),
+                Expanded(child: _HealthChip(label: 'Exercise', field: 'exercise', ok: dashboard.health.exerciseOk, icon: Icons.fitness_center)),
+                const SizedBox(width: 10),
+                Expanded(child: _HealthChip(label: 'Food', field: 'food', ok: dashboard.health.foodOk, icon: Icons.restaurant_outlined)),
+              ],
+            ),
           ),
-        ),
+        ],
 
         if (dashboard.quote != null && dashboard.quote!.text.isNotEmpty) ...[
           const SizedBox(height: 22),

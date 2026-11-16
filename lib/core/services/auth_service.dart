@@ -14,6 +14,7 @@ import '../api/schedule_api.dart';
 import '../api/spiritual_api.dart';
 import '../api/vision_api.dart';
 import '../models/user_model.dart';
+import '../models/app_module.dart';
 import 'device_timezone.dart';
 import 'storage_service.dart';
 
@@ -189,13 +190,14 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> register({required String username, required String password}) async {
+  Future<void> register({required String username, required String password, Set<AppModule>? modules}) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final result = await _authApi.register(
         username: username,
         password: password,
         timezone: await deviceTimezone(),
+        modules: modules?.map((m) => m.id).toList(),
       );
       await _storage.saveToken(result.token);
       await _storage.saveUsername(result.user.username);
@@ -214,6 +216,15 @@ class AuthService extends StateNotifier<AuthState> {
     }
     await _storage.clearAll();
     state = const AuthState(status: AuthStatus.unauthenticated);
+  }
+
+  /// Saves which optional modules the user wants and updates the app at once.
+  /// Throws if the server refuses, so the caller can undo its switch.
+  Future<void> setModules(Set<AppModule> modules) async {
+    final ids = AppModule.values.where(modules.contains).map((m) => m.id).toList();
+    await _authApi.setModules(ids);
+    final user = state.user;
+    if (user != null) state = state.copyWith(user: user.copyWith(modules: ids));
   }
 
   /// Best-effort: keeps the server's idea of "today" aligned with the device.

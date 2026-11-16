@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/auth_service.dart';
+import '../../core/models/app_module.dart';
 import '../../core/services/lock_service.dart';
+import '../../core/services/modules_provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/coming_soon.dart';
@@ -10,6 +12,7 @@ import '../auth/pin_setup_screen.dart';
 import '../health/health_screen.dart';
 import '../journal/journal_screen.dart';
 import '../learning/learning_screen.dart';
+import '../modules/modules_screen.dart';
 import '../music/music_screen.dart';
 import '../quit/quit_screen.dart';
 import '../recap/recap_screen.dart';
@@ -17,23 +20,27 @@ import '../spiritual/spiritual_screen.dart';
 import '../vision/vision_screen.dart';
 
 class _MoreItem {
-  const _MoreItem({required this.label, required this.icon, this.builder, this.onTap});
+  const _MoreItem({required this.label, required this.icon, this.builder, this.onTap, this.module});
   final String label;
   final IconData icon;
   final WidgetBuilder? builder;
   final VoidCallback? onTap;
+
+  /// Optional module this entry belongs to; hidden when it is switched off.
+  final AppModule? module;
 }
 
 final _items = <_MoreItem>[
-  _MoreItem(label: 'Journal', icon: Icons.edit_note_outlined, builder: (context) => const JournalScreen()),
-  _MoreItem(label: 'Vision & Goals', icon: Icons.flag_outlined, builder: (context) => const VisionScreen()),
-  _MoreItem(label: 'Learning', icon: Icons.school_outlined, builder: (context) => const LearningScreen()),
-  _MoreItem(label: 'Music', icon: Icons.music_note_outlined, builder: (context) => const MusicScreen()),
-  _MoreItem(label: 'Health', icon: Icons.favorite_outline, builder: (context) => const HealthScreen()),
-  _MoreItem(label: 'Quit tracker', icon: Icons.shield_outlined, builder: (context) => const QuitScreen()),
-  _MoreItem(label: 'Spiritual', icon: Icons.self_improvement_outlined, builder: (context) => const SpiritualScreen()),
+  _MoreItem(label: 'Journal', icon: Icons.edit_note_outlined, builder: (context) => const JournalScreen(), module: AppModule.journal),
+  _MoreItem(label: 'Vision & Goals', icon: Icons.flag_outlined, builder: (context) => const VisionScreen(), module: AppModule.vision),
+  _MoreItem(label: 'Learning', icon: Icons.school_outlined, builder: (context) => const LearningScreen(), module: AppModule.learning),
+  _MoreItem(label: 'Music', icon: Icons.music_note_outlined, builder: (context) => const MusicScreen(), module: AppModule.music),
+  _MoreItem(label: 'Health', icon: Icons.favorite_outline, builder: (context) => const HealthScreen(), module: AppModule.health),
+  _MoreItem(label: 'Quit tracker', icon: Icons.shield_outlined, builder: (context) => const QuitScreen(), module: AppModule.quit),
+  _MoreItem(label: 'Spiritual', icon: Icons.self_improvement_outlined, builder: (context) => const SpiritualScreen(), module: AppModule.spiritual),
   const _MoreItem(label: 'Network', icon: Icons.people_outline),
-  _MoreItem(label: 'Monthly AI recap', icon: Icons.auto_awesome_outlined, builder: (context) => const RecapScreen()),
+  _MoreItem(label: 'Monthly AI recap', icon: Icons.auto_awesome_outlined, builder: (context) => const RecapScreen(), module: AppModule.recap),
+  _MoreItem(label: 'Choose modules', icon: Icons.tune, builder: (context) => const ModulesScreen()),
   _MoreItem(
     label: 'Send test notification',
     icon: Icons.notifications_active_outlined,
@@ -46,15 +53,18 @@ class MoreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final modules = ref.watch(enabledModulesProvider);
+    final items = _items.where((i) => i.module == null || modules.contains(i.module)).toList();
+
     return Scaffold(
       appBar: AppBar(title: const Text('More')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        itemCount: _items.length + 1,
+        itemCount: items.length + 1,
         separatorBuilder: (context, index) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
-          if (index == _items.length) return const _SecuritySection();
-          final item = _items[index];
+          if (index == items.length) return const _SecuritySection();
+          final item = items[index];
           return Material(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),

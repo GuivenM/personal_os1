@@ -29,11 +29,17 @@ class AuthApi {
     return AuthResult.fromJson(json as Map<String, dynamic>);
   }
 
-  Future<AuthResult> register({required String username, required String password, String? timezone}) async {
+  Future<AuthResult> register({
+    required String username,
+    required String password,
+    String? timezone,
+    List<String>? modules,
+  }) async {
     final json = await _client.post('/auth/register', body: {
       'username': username,
       'password': password,
       if (timezone != null) 'timezone': timezone,
+      if (modules != null) 'modules': modules,
     });
     return AuthResult.fromJson(json as Map<String, dynamic>);
   }
@@ -43,6 +49,11 @@ class AuthApi {
   Future<String> registrationMode() async {
     final json = await _client.get('/auth/config');
     return (json as Map<String, dynamic>)['registration'] as String? ?? 'invite';
+  }
+
+  /// POST /auth/modules — which optional modules the app shows for this user.
+  Future<void> setModules(List<String> modules) async {
+    await _client.post('/auth/modules', body: {'modules': modules});
   }
 
   /// POST /auth/timezone — tells the server the device's IANA timezone so
