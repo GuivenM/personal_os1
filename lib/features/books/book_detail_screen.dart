@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:confetti/confetti.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -9,6 +9,8 @@ import '../../core/models/book_model.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/books_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 const _confettiColors = [AppColors.violet, AppColors.teal, AppColors.orange, AppColors.vert];
 
@@ -150,7 +152,7 @@ class _BookDetailBodyState extends ConsumerState<_BookDetailBody> with SingleTic
         ),
         TabBar(
           controller: _tabController,
-          tabs: const [Tab(text: 'Status'), Tab(text: 'Quotes')],
+          tabs: const [Tab(child: Text('Status')), Tab(child: Text('Quotes'))],
         ),
         Expanded(
           child: TabBarView(
@@ -298,12 +300,12 @@ class _QuotesTabState extends ConsumerState<_QuotesTab> {
               TextField(
                 controller: _contentController,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'New quote'),
+                decoration: InputDecoration(labelText: tr('New quote')),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: _sourceController,
-                decoration: const InputDecoration(labelText: 'Source (optional)'),
+                decoration: InputDecoration(labelText: tr('Source (optional)')),
               ),
               const SizedBox(height: 12),
               ElevatedButton(

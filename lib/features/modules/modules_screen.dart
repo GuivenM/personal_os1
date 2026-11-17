@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/app_module.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/modules_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/text.dart';
 
 /// Choose which optional parts of the app you see. Nothing is deleted when
 /// a module is switched off: its data stays and comes back when you

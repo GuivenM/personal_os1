@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -6,6 +6,8 @@ import '../../core/models/learning_model.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/learning_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 class LearningScreen extends ConsumerWidget {
   const LearningScreen({super.key});
@@ -325,7 +327,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
               ],
             ),
             const SizedBox(height: 14),
-            TextField(controller: _subdomainController, decoration: const InputDecoration(labelText: 'Sub-topic (optional)')),
+            TextField(controller: _subdomainController, decoration: InputDecoration(labelText: tr('Sub-topic (optional)'))),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -333,7 +335,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
                   child: TextField(
                     controller: _durationController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Duration (minutes)'),
+                    decoration: InputDecoration(labelText: tr('Duration (minutes)')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -342,7 +344,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
                     onTap: _pickDate,
                     borderRadius: BorderRadius.circular(14),
                     child: InputDecorator(
-                      decoration: const InputDecoration(labelText: 'Date'),
+                      decoration: InputDecoration(labelText: tr('Date')),
                       child: Text(_formatApiDate(_date)),
                     ),
                   ),
@@ -350,9 +352,9 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
               ],
             ),
             const SizedBox(height: 14),
-            TextField(controller: _contentController, maxLines: 3, decoration: const InputDecoration(labelText: 'What did you work on? (optional)')),
+            TextField(controller: _contentController, maxLines: 3, decoration: InputDecoration(labelText: tr('What did you work on? (optional)'))),
             const SizedBox(height: 14),
-            TextField(controller: _resourceController, decoration: const InputDecoration(labelText: 'Resource (optional)')),
+            TextField(controller: _resourceController, decoration: InputDecoration(labelText: tr('Resource (optional)'))),
             const SizedBox(height: 16),
             const Text('Level', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 8),
@@ -362,7 +364,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
               children: [
                 for (final level in learningLevels)
                   ChoiceChip(
-                    label: Text('${learningLevelEmoji(level)} ${learningLevelLabel(level)}'),
+                    label: Text('${learningLevelEmoji(level)} ${tr(learningLevelLabel(level))}'),
                     selected: _level == level,
                     onSelected: (_) => setState(() => _level = level),
                     selectedColor: AppColors.violet,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -6,6 +6,8 @@ import '../../core/models/vision_model.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/vision_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 class VisionScreen extends StatelessWidget {
   const VisionScreen({super.key});
@@ -17,7 +19,7 @@ class VisionScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Vision & Goals'),
-          bottom: const TabBar(tabs: [Tab(text: 'My vision'), Tab(text: 'Goals')]),
+          bottom: const TabBar(tabs: [Tab(child: Text('My vision')), Tab(child: Text('Goals'))]),
         ),
         body: const TabBarView(children: [_VisionTextTab(), _GoalsTab()]),
       ),
@@ -81,7 +83,7 @@ class _VisionTextTabState extends ConsumerState<_VisionTextTab> {
               maxLines: 12,
               minLines: 8,
               onChanged: (value) => ref.read(visionProvider.notifier).updateVisionText(value),
-              decoration: const InputDecoration(hintText: 'Write your vision...'),
+              decoration: InputDecoration(hintText: tr('Write your vision...')),
             ),
             const SizedBox(height: 8),
             Align(
@@ -261,7 +263,7 @@ class _GoalsTabState extends ConsumerState<_GoalsTab> {
                   Expanded(
                     child: TextField(
                       controller: _newGoalController,
-                      decoration: InputDecoration(hintText: 'Add a goal for ${goalHorizonLabel(horizon)}'),
+                      decoration: InputDecoration(hintText: tr('Add a goal for ${goalHorizonLabel(horizon)}')),
                       onSubmitted: (_) => _addGoal(horizon),
                     ),
                   ),

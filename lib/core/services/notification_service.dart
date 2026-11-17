@@ -13,6 +13,8 @@ import '../models/schedule_model.dart';
 import 'device_timezone.dart';
 import 'storage_service.dart';
 import 'streak_milestones.dart';
+import '../i18n/i18n.dart';
+import '../i18n/language_provider.dart';
 
 /// Runs when the user taps a notification or one of its action buttons.
 ///
@@ -29,6 +31,8 @@ const String _actionDone = 'done';
 
 Future<void> _handleNotificationResponse(NotificationResponse response) async {
   if (response.actionId != _actionDone) return; // plain tap: just opens the app
+  // This may run in a headless isolate: load the language the app is using.
+  await loadResolvedLanguage(StorageService());
   final payload = response.payload;
   if (payload == null) return;
 
@@ -91,19 +95,19 @@ Future<void> _handleNotificationResponse(NotificationResponse response) async {
 Future<void> _showStreakNotification(FlutterLocalNotificationsPlugin plugin, StreakMilestone m) {
   return plugin.show(
     700000 + m.streak,
-    m.title,
-    m.message,
+    tr(m.title),
+    tr(m.message),
     NotificationDetails(
       android: AndroidNotificationDetails(
         m.big ? 'streak_big' : 'streak_milestones',
-        m.big ? 'Big streak milestones' : 'Streak milestones',
+        m.big ? tr('Big streak milestones') : tr('Streak milestones'),
         channelDescription: m.big
-            ? 'A big celebration every 28 days of streak.'
-            : 'A congratulation every 7 days of streak.',
+            ? tr('A big celebration every 28 days of streak.')
+            : tr('A congratulation every 7 days of streak.'),
         importance: m.big ? Importance.max : Importance.high,
         priority: m.big ? Priority.max : Priority.high,
         color: m.big ? const Color(0xFFF59E0B) : const Color(0xFF6C5CE7),
-        styleInformation: BigTextStyleInformation(m.message),
+        styleInformation: BigTextStyleInformation(tr(m.message)),
       ),
       iOS: const DarwinNotificationDetails(),
     ),
@@ -138,12 +142,12 @@ Future<void> _showDoneFailed(String blockName) async {
   );
   await plugin.show(
     888888,
-    "Couldn't mark \"$blockName\" as done",
-    'Open the app to validate it manually.',
-    const NotificationDetails(
+    tr("Couldn't mark \"$blockName\" as done"),
+    tr('Open the app to validate it manually.'),
+    NotificationDetails(
       android: AndroidNotificationDetails(
         'block_reminders',
-        'Block reminders',
+        tr('Block reminders'),
         importance: Importance.high,
         priority: Priority.high,
         color: Color(0xFF6C5CE7),
@@ -251,11 +255,11 @@ class NotificationService {
         block.name,
         '${_format(start)} – ${_format(end)}',
         reminderTime,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'block_reminders',
-            'Block reminders',
-            channelDescription: 'Reminds you 5 minutes before each scheduled block starts.',
+            tr('Block reminders'),
+            channelDescription: tr('Reminds you 5 minutes before each scheduled block starts.'),
             importance: Importance.high,
             priority: Priority.high,
             color: Color(0xFF6C5CE7),
@@ -339,15 +343,15 @@ class NotificationService {
   static const NotificationDetails _blockDetails = NotificationDetails(
     android: AndroidNotificationDetails(
       'block_reminders',
-      'Block reminders',
-      channelDescription: 'Reminds you 5 minutes before each scheduled block starts.',
+      tr('Block reminders'),
+      channelDescription: tr('Reminds you 5 minutes before each scheduled block starts.'),
       importance: Importance.high,
       priority: Priority.high,
       color: Color(0xFF6C5CE7),
       actions: <AndroidNotificationAction>[
         AndroidNotificationAction(
           _actionDone,
-          'Done',
+          tr('Done'),
           showsUserInterface: false,
           cancelNotification: true,
         ),
@@ -388,14 +392,14 @@ class NotificationService {
 
         await _plugin.zonedSchedule(
           _quitIdBase + t.id * 100 + i,
-          '🏆 Milestone reached',
-          days == 1 ? 'One full day. This is how it starts.' : '$days days. Keep going.',
+          tr('🏆 Milestone reached'),
+          days == 1 ? tr('One full day. This is how it starts.') : tr('$days days. Keep going.'),
           at,
-          const NotificationDetails(
+          NotificationDetails(
             android: AndroidNotificationDetails(
               'quit_milestones',
-              'Quit tracker milestones',
-              channelDescription: 'Celebrates each milestone of your quit tracker, the moment it is reached.',
+              tr('Quit tracker milestones'),
+              channelDescription: tr('Celebrates each milestone of your quit tracker, the moment it is reached.'),
               importance: Importance.high,
               priority: Priority.high,
               color: Color(0xFFF59E0B),
@@ -425,13 +429,13 @@ class NotificationService {
     if (!_initialized) await init();
     await _plugin.show(
       999999,
-      'Test notification',
-      'If you can see this, notifications are working.',
-      const NotificationDetails(
+      tr('Test notification'),
+      tr('If you can see this, notifications are working.'),
+      NotificationDetails(
         android: AndroidNotificationDetails(
           'block_reminders',
-          'Block reminders',
-          channelDescription: 'Reminds you 5 minutes before each scheduled block starts.',
+          tr('Block reminders'),
+          channelDescription: tr('Reminds you 5 minutes before each scheduled block starts.'),
           importance: Importance.high,
           priority: Priority.high,
           color: Color(0xFF6C5CE7),

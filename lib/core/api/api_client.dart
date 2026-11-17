@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../services/storage_service.dart';
+import '../i18n/i18n.dart';
 
 /// Exception levée pour toute erreur renvoyée par l'API ou le réseau.
 ///
@@ -87,6 +88,7 @@ class ApiClient {
     return {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'Accept-Language': I18n.lang,
       if (token != null) 'Authorization': 'Bearer $token',
     };
   }
@@ -132,7 +134,7 @@ class ApiClient {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('Erreur réseau : impossible de contacter le serveur.');
+      throw ApiException(tr('Erreur réseau : impossible de contacter le serveur.'));
     }
 
     return _handleResponse(response);
@@ -155,7 +157,7 @@ class ApiClient {
       await _storage.deleteToken();
       onUnauthorized?.call();
       throw ApiException(
-        (decoded is Map && decoded['error'] != null) ? decoded['error'].toString() : 'Session expirée, reconnecte-toi.',
+        tr((decoded is Map && decoded['error'] != null) ? decoded['error'].toString() : 'Session expirée, reconnecte-toi.'),
         statusCode: 401,
       );
     }
@@ -167,7 +169,7 @@ class ApiClient {
       final details = (decoded is Map && decoded['details'] is List)
           ? List<String>.from(decoded['details'].map((e) => e.toString()))
           : null;
-      throw ApiException(message, statusCode: status, details: details);
+      throw ApiException(tr(message), statusCode: status, details: details);
     }
 
     return decoded;

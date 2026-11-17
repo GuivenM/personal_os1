@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../../core/models/schedule_block_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../../../shared/widgets/status_badge.dart';
+import '../../../core/i18n/text.dart';
 
 /// A single block row on the "Today" tab: name, time range, status badge,
 /// an expandable description, and three action buttons (Done / Partial /

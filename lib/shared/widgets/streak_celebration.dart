@@ -1,10 +1,11 @@
 import 'dart:math';
 
 import 'package:confetti/confetti.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/services/streak_milestones.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/text.dart';
 
 /// Full-screen-ish congratulation with confetti. Bigger and longer for the
 /// 28-day milestones.

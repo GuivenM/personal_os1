@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -6,6 +6,8 @@ import '../../core/models/recap_model.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/recap_providers.dart';
+import '../../core/i18n/text.dart';
+import '../../core/i18n/i18n.dart';
 
 const _frenchMonths = [
   'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
@@ -17,7 +19,7 @@ String _monthLabel(String yyyyMm) {
   if (parts.length != 2) return yyyyMm;
   final monthIndex = int.tryParse(parts[1]);
   if (monthIndex == null || monthIndex < 1 || monthIndex > 12) return yyyyMm;
-  return '${_frenchMonths[monthIndex - 1]} ${parts[0]}';
+  return '${tr(_frenchMonths[monthIndex - 1])} ${parts[0]}';
 }
 
 String _shiftMonth(String yyyyMm, int delta) {

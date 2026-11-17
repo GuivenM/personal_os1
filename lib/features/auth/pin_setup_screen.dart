@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/lock_service.dart';
 import '../../core/theme/app_theme.dart';
 import 'pin_widgets.dart';
+import '../../core/i18n/text.dart';
 
 enum _Step { enter, confirm, biometric }
 

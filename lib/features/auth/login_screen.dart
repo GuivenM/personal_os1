@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/models/app_module.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -162,15 +164,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     controller: _usernameController,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.username],
-                    decoration: const InputDecoration(
-                      labelText: 'Username',
+                    decoration: InputDecoration(
+                      labelText: tr('Username'),
                       prefixIcon: Icon(Icons.person_outline),
                     ),
                     validator: (value) {
                       final v = value?.trim() ?? '';
-                      if (v.isEmpty) return 'Enter your username';
+                      if (v.isEmpty) return tr('Enter your username');
                       if (_signUp && !RegExp(r'^[A-Za-z0-9_.-]{3,32}$').hasMatch(v)) {
-                        return '3–32 characters: letters, digits, _ . -';
+                        return tr('3–32 characters: letters, digits, _ . -');
                       }
                       return null;
                     },
@@ -185,7 +187,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       if (!_signUp) _submit();
                     },
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: tr('Password'),
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
@@ -193,8 +195,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) return 'Enter your password';
-                      if (_signUp && value.length < 8) return 'At least 8 characters';
+                      if (value == null || value.isEmpty) return tr('Enter your password');
+                      if (_signUp && value.length < 8) return tr('At least 8 characters');
                       return null;
                     },
                   ),
@@ -205,11 +207,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       obscureText: _obscurePassword,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _submit(),
-                      decoration: const InputDecoration(
-                        labelText: 'Confirm password',
+                      decoration: InputDecoration(
+                        labelText: tr('Confirm password'),
                         prefixIcon: Icon(Icons.lock_outline),
                       ),
-                      validator: (value) => value != _passwordController.text ? 'Passwords do not match' : null,
+                      validator: (value) => value != _passwordController.text ? tr('Passwords do not match') : null,
                     ),
                     Theme(
                       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -284,9 +286,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           keyboardType: TextInputType.url,
                           autocorrect: false,
                           decoration: InputDecoration(
-                            labelText: 'Server address',
+                            labelText: tr('Server address'),
                             hintText: ApiClient.defaultBaseUrl,
-                            helperText: 'Leave empty to use the default server.',
+                            helperText: tr('Leave empty to use the default server.'),
                           ),
                         ),
                         const SizedBox(height: 8),

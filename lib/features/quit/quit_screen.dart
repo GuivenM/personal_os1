@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/quit_model.dart';
@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/quit_providers.dart';
 import 'quit_detail_screen.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 /// Things you're trying to stop. Private by design: neutral name in the
 /// menu, neutral notifications, and the app's PIN lock still applies.
@@ -230,15 +232,15 @@ class _AddSheetState extends State<_AddSheet> {
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('Name'), border: OutlineInputBorder()),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _days,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Days already clean (optional)',
-                helperText: 'Leave empty to start counting now.',
+              decoration: InputDecoration(
+                labelText: tr('Days already clean (optional)'),
+                helperText: tr('Leave empty to start counting now.'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -246,9 +248,9 @@ class _AddSheetState extends State<_AddSheet> {
             TextField(
               controller: _cost,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Cost per day (optional)',
-                helperText: 'To see how much you save.',
+              decoration: InputDecoration(
+                labelText: tr('Cost per day (optional)'),
+                helperText: tr('To see how much you save.'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -264,7 +266,7 @@ class _AddSheetState extends State<_AddSheet> {
                 onPressed: _saving ? null : _save,
                 child: _saving
                     ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Start'),
+                    : const Text('Start tracking'),
               ),
             ),
           ],

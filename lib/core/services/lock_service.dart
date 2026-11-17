@@ -7,6 +7,7 @@ import 'package:local_auth/local_auth.dart';
 
 import 'auth_service.dart';
 import 'storage_service.dart';
+import '../i18n/i18n.dart';
 
 /// Number of digits in the PIN.
 const int kPinLength = 4;
@@ -222,7 +223,7 @@ class LockService extends StateNotifier<PinLockState> {
     _prompting = true;
     try {
       return await _auth.authenticate(
-        localizedReason: reason,
+        localizedReason: tr(reason),
         options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
     } catch (_) {

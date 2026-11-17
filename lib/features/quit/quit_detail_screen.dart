@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/quit_api.dart';
@@ -7,6 +7,8 @@ import '../../core/services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/quit_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 class QuitDetailScreen extends ConsumerWidget {
   const QuitDetailScreen({super.key, required this.id});
@@ -362,13 +364,13 @@ class _LogSheetState extends State<_LogSheet> {
             const SizedBox(height: 14),
             TextField(
               controller: _trigger,
-              decoration: const InputDecoration(labelText: 'What set it off? (optional)', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('What set it off? (optional)'), border: OutlineInputBorder()),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _note,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Note (optional)', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('Note (optional)'), border: OutlineInputBorder()),
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),

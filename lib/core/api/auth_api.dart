@@ -1,5 +1,6 @@
 import '../api/api_client.dart';
 import '../models/user_model.dart';
+import '../i18n/i18n.dart';
 
 /// Result of a successful login/register call.
 class AuthResult {
@@ -40,6 +41,7 @@ class AuthApi {
       'password': password,
       if (timezone != null) 'timezone': timezone,
       if (modules != null) 'modules': modules,
+      'language': I18n.lang,
     });
     return AuthResult.fromJson(json as Map<String, dynamic>);
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/auth_service.dart';
@@ -13,11 +13,13 @@ import '../health/health_screen.dart';
 import '../journal/journal_screen.dart';
 import '../learning/learning_screen.dart';
 import '../modules/modules_screen.dart';
+import 'language_screen.dart';
 import '../music/music_screen.dart';
 import '../quit/quit_screen.dart';
 import '../recap/recap_screen.dart';
 import '../spiritual/spiritual_screen.dart';
 import '../vision/vision_screen.dart';
+import '../../core/i18n/text.dart';
 
 class _MoreItem {
   const _MoreItem({required this.label, required this.icon, this.builder, this.onTap, this.module});
@@ -41,6 +43,7 @@ final _items = <_MoreItem>[
   const _MoreItem(label: 'Network', icon: Icons.people_outline),
   _MoreItem(label: 'Monthly AI recap', icon: Icons.auto_awesome_outlined, builder: (context) => const RecapScreen(), module: AppModule.recap),
   _MoreItem(label: 'Choose modules', icon: Icons.tune, builder: (context) => const ModulesScreen()),
+  _MoreItem(label: 'Language', icon: Icons.language, builder: (context) => const LanguageScreen()),
   _MoreItem(
     label: 'Send test notification',
     icon: Icons.notifications_active_outlined,

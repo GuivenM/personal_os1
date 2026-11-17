@@ -1,0 +1,56 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_os/core/i18n/i18n.dart';
+
+void main() {
+  group('French', () {
+    setUp(() => I18n.configureResolved('fr'));
+
+    test('exact texts', () {
+      expect(I18n.translate('Save'), 'Enregistrer');
+      expect(I18n.translate('Dashboard'), 'Tableau de bord');
+    });
+
+    test('dynamic texts keep their numbers and translate their parts', () {
+      expect(I18n.translate('Next: 14 days · 3 to go'), 'Prochain : 14 jours · encore 3');
+      expect(I18n.translate('days clean'), 'jours sans rechute');
+      expect(I18n.translate('Phase 2 · Building yourself'), 'Phase 2 · Se construire');
+      expect(I18n.translate('Copy Monday to…'), 'Copier lundi vers…');
+      expect(I18n.translate('Ready: 12 block(s) will be created (Mon 3, Tue 2).'),
+          'Prêt : 12 bloc(s) seront créés (Lun 3, Mar 2).');
+    });
+
+    test('user content is never touched', () {
+      expect(I18n.translate('My own journal entry about the day'), 'My own journal entry about the day');
+      expect(I18n.translate('ninja'), 'ninja');
+      expect(I18n.translate('12:30'), '12:30');
+    });
+
+    test('tr fills placeholders', () {
+      expect(I18n.tr('Next: {0} days', [5]), 'Next: 5 days'); // no French entry: falls back to the key
+    });
+  });
+
+  group('English (French source texts and API messages)', () {
+    setUp(() => I18n.configureResolved('en'));
+
+    test('translates French sources', () {
+      expect(I18n.translate('Réessayer'), 'Retry');
+      expect(I18n.translate('Novembre'), 'November');
+      expect(I18n.translate('5j'), '5d');
+      expect(I18n.translate('Identifiants incorrects.'), 'Incorrect username or password.');
+    });
+
+    test('English text is left alone', () {
+      expect(I18n.translate('Save'), 'Save');
+    });
+  });
+
+  test('language choice: explicit choice beats the phone, unsupported falls back to English', () {
+    I18n.configure(preference: 'fr', deviceLanguage: 'en');
+    expect(I18n.lang, 'fr');
+    I18n.configure(preference: null, deviceLanguage: 'fr');
+    expect(I18n.lang, 'fr');
+    I18n.configure(preference: null, deviceLanguage: 'de');
+    expect(I18n.lang, 'en');
+  });
+}

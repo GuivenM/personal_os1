@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/journal_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 const _prompts = [
   'What happened today?',
@@ -21,7 +23,7 @@ class JournalScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Journal'),
-          bottom: const TabBar(tabs: [Tab(text: 'Write'), Tab(text: 'Entries')]),
+          bottom: const TabBar(tabs: [Tab(child: Text('Write')), Tab(child: Text('Entries'))]),
         ),
         body: const TabBarView(
           children: [_WriteTab(), _EntriesTab()],
@@ -142,8 +144,8 @@ class _WriteTabState extends ConsumerState<_WriteTab> {
                       maxLines: 14,
                       minLines: 10,
                       onChanged: (value) => ref.read(journalProvider.notifier).updateContent(value),
-                      decoration: const InputDecoration(
-                        hintText: 'Write freely...',
+                      decoration: InputDecoration(
+                        hintText: tr('Write freely...'),
                         alignLabelWithHint: true,
                       ),
                     ),
@@ -170,6 +172,10 @@ class _WriteTabState extends ConsumerState<_WriteTab> {
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December',
     ];
+    if (I18n.lang == 'fr') {
+      final text = '${tr(weekdays[date.weekday - 1])} ${date.day} ${tr(months[date.month - 1])}';
+      return text[0].toUpperCase() + text.substring(1);
+    }
     return '${weekdays[date.weekday - 1]}, ${date.day} ${months[date.month - 1]}';
   }
 }

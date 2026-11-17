@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.6
+  flutter_localizations:
+    sdk: flutter
 
   # State management
   flutter_riverpod: ^2.5.1
@@ -30,7 +32,8 @@ dependencies:
   go_router: ^13.2.0
 
   # Dates en français
-  intl: ^0.19.0
+  # `any`: flutter_localizations pins the exact intl version of the Flutter SDK in use.
+  intl: any
 
   # Confetti (livres terminés)
   confetti: ^0.7.0

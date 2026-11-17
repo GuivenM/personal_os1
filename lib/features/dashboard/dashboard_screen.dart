@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -15,6 +15,8 @@ import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/streak_celebration.dart';
 import '../../shared/widgets/streak_freeze_note.dart';
 import '../health/providers/health_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 final dashboardProvider = FutureProvider.autoDispose<DashboardResponse>((ref) async {
   final api = ref.watch(dashboardApiProvider);
@@ -67,7 +69,7 @@ class DashboardScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Log out',
+            tooltip: tr('Log out'),
             onPressed: () => ref.read(authServiceProvider.notifier).logout(),
           ),
         ],

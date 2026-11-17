@@ -1,5 +1,6 @@
 import '../api/api_client.dart';
 import '../models/recap_model.dart';
+import '../i18n/i18n.dart';
 
 /// Matches `Controllers\RecapController`: a single read endpoint that
 /// generates (server-side, via an LLM call) a monthly narrative recap
@@ -16,7 +17,7 @@ class RecapApi {
 
   /// GET /recap?month=YYYY-MM (omit for the current month).
   Future<MonthlyRecap> getRecap({String? month}) async {
-    final json = await _client.get('/recap', query: {if (month != null) 'month': month});
+    final json = await _client.get('/recap', query: {if (month != null) 'month': month, 'language': I18n.lang});
     return MonthlyRecap.fromJson(json as Map<String, dynamic>);
   }
 }

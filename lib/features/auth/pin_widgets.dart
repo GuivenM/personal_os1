@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/text.dart';
 
 /// Row of dots showing how many digits have been typed.
 class PinDots extends StatelessWidget {

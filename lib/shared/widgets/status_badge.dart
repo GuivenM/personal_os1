@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/text.dart';
 
 /// Small colored pill showing a block/log status.
 class StatusBadge extends StatelessWidget {

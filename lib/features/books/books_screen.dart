@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -8,12 +8,14 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'book_detail_screen.dart';
 import 'providers/books_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 const _filters = [
   {'value': 'all', 'label': 'All'},
   {'value': 'reading', 'label': 'Reading'},
   {'value': 'to_read', 'label': 'To read'},
-  {'value': 'done', 'label': 'Done'},
+  {'value': 'done', 'label': 'Finished'},
   {'value': 'paused', 'label': 'Paused'},
 ];
 
@@ -309,9 +311,9 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
           children: [
             const Text('Add a book', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 18),
-            TextField(controller: _titleController, decoration: const InputDecoration(labelText: 'Title')),
+            TextField(controller: _titleController, decoration: InputDecoration(labelText: tr('Title'))),
             const SizedBox(height: 14),
-            TextField(controller: _authorController, decoration: const InputDecoration(labelText: 'Author')),
+            TextField(controller: _authorController, decoration: InputDecoration(labelText: tr('Author'))),
             const SizedBox(height: 16),
             const Text('Phase', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 8),

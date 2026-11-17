@@ -8,6 +8,7 @@ import '../books/books_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../schedule/schedule_screen.dart';
 import '../more/more_screen.dart';
+import '../../core/i18n/i18n.dart';
 
 class _Tab {
   const _Tab(this.screen, this.item);
@@ -32,26 +33,26 @@ class _MainShellState extends ConsumerState<MainShell> {
     final modules = ref.watch(enabledModulesProvider);
 
     final tabs = <_Tab>[
-      const _Tab(
+      _Tab(
         DashboardScreen(),
-        BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'Dashboard'),
+        BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: tr('Dashboard')),
       ),
-      const _Tab(
+      _Tab(
         ScheduleScreen(),
-        BottomNavigationBarItem(icon: Icon(Icons.calendar_today_outlined), activeIcon: Icon(Icons.calendar_today), label: 'Planning'),
+        BottomNavigationBarItem(icon: Icon(Icons.calendar_today_outlined), activeIcon: Icon(Icons.calendar_today), label: tr('Planning')),
       ),
       if (modules.contains(AppModule.books))
-        const _Tab(
+        _Tab(
           BooksScreen(),
-          BottomNavigationBarItem(icon: Icon(Icons.menu_book_outlined), activeIcon: Icon(Icons.menu_book), label: 'Books'),
+          BottomNavigationBarItem(icon: Icon(Icons.menu_book_outlined), activeIcon: Icon(Icons.menu_book), label: tr('Books')),
         ),
-      const _Tab(
+      _Tab(
         ComingSoon(title: 'Stats', icon: Icons.bar_chart_outlined),
-        BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), activeIcon: Icon(Icons.bar_chart), label: 'Stats'),
+        BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), activeIcon: Icon(Icons.bar_chart), label: tr('Stats')),
       ),
-      const _Tab(
+      _Tab(
         MoreScreen(),
-        BottomNavigationBarItem(icon: Icon(Icons.more_horiz), label: 'More'),
+        BottomNavigationBarItem(icon: Icon(Icons.more_horiz), label: tr('More')),
       ),
     ];
 

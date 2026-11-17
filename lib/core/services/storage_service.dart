@@ -17,6 +17,8 @@ class StorageService {
   static const _tokenKey = 'auth_token';
   static const _usernameKey = 'auth_username';
   static const _serverUrlKey = 'server_url';
+  static const _languagePrefKey = 'app_language_pref';
+  static const _languageResolvedKey = 'app_language_resolved';
 
   // Verrouillage par PIN / empreinte
   static const _pinHashKey = 'lock_pin_hash';
@@ -116,9 +118,32 @@ class StorageService {
   /// the user type the server URL again.
   Future<void> clearAll() async {
     final server = await readServerUrl();
+    final languagePref = await readLanguagePreference();
+    final languageResolved = await readResolvedLanguage();
     await _storage.deleteAll();
     if (server != null) await saveServerUrl(server);
+    if (languagePref != null) await saveLanguagePreference(languagePref);
+    if (languageResolved != null) await saveResolvedLanguage(languageResolved);
   }
+
+  // --- Language -----------------------------------------------------------
+
+  /// 'en' / 'fr', or null = follow the phone.
+  Future<String?> readLanguagePreference() => _storage.read(key: _languagePrefKey);
+
+  Future<void> saveLanguagePreference(String? code) async {
+    if (code == null) {
+      await _storage.delete(key: _languagePrefKey);
+    } else {
+      await _storage.write(key: _languagePrefKey, value: code);
+    }
+  }
+
+  /// The language actually in use. The notification isolate can't ask the OS
+  /// for it reliably, so the app keeps it here.
+  Future<String?> readResolvedLanguage() => _storage.read(key: _languageResolvedKey);
+
+  Future<void> saveResolvedLanguage(String code) => _storage.write(key: _languageResolvedKey, value: code);
 
   // --- Server -------------------------------------------------------------
 

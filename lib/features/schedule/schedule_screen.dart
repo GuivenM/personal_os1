@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'tabs/edit_tab.dart';
 import 'tabs/history_tab.dart';
 import 'tabs/today_tab.dart';
 import 'tabs/week_tab.dart';
+import '../../core/i18n/text.dart';
 
 class ScheduleScreen extends StatelessWidget {
   const ScheduleScreen({super.key});
@@ -18,10 +19,10 @@ class ScheduleScreen extends StatelessWidget {
           bottom: const TabBar(
             isScrollable: false,
             tabs: [
-              Tab(text: 'Today'),
-              Tab(text: 'Week'),
-              Tab(text: 'History'),
-              Tab(text: 'Edit'),
+              Tab(child: Text('Today')),
+              Tab(child: Text('Week')),
+              Tab(child: Text('History')),
+              Tab(child: Text('Edit')),
             ],
           ),
         ),

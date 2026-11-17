@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/i18n/i18n.dart';
+import 'core/i18n/language_provider.dart';
 import 'core/services/auth_service.dart';
 import 'core/services/lock_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/storage_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/lock_screen.dart';
 import 'features/auth/login_screen.dart';
@@ -13,6 +17,8 @@ import 'features/shell/main_shell.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Language first: notification channels and texts depend on it.
+  await initLanguage(StorageService());
   // Requests the notification permission on first launch and sets up the
   // local timezone; scheduling itself happens once the Dashboard loads
   // today's blocks (see dashboard_screen.dart).
@@ -111,6 +117,9 @@ class _PersonalOsAppState extends ConsumerState<PersonalOsApp> with WidgetsBindi
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    // Rebuilds the whole app when the language changes.
+    ref.watch(languagePreferenceProvider);
+    final language = I18n.lang;
 
     return MaterialApp.router(
       title: 'Personal OS',
@@ -118,6 +127,14 @@ class _PersonalOsAppState extends ConsumerState<PersonalOsApp> with WidgetsBindi
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
       routerConfig: router,
+      // Built-in widgets (date pickers, dialogs buttons...) follow the language too.
+      locale: Locale(language),
+      supportedLocales: [for (final code in I18n.supported) Locale(code)],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => KeyedSubtree(
+        key: ValueKey(language),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

@@ -21,7 +21,7 @@ String bookStatusLabel(String status) {
     case 'reading':
       return 'Reading';
     case 'done':
-      return 'Done';
+      return 'Finished';
     case 'paused':
       return 'Paused';
     case 'abandoned':

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -7,6 +7,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../../../shared/widgets/streak_freeze_note.dart';
 import '../providers/schedule_providers.dart';
+import '../../../core/i18n/text.dart';
+import '../../../core/i18n/i18n.dart';
 
 class HistoryTab extends ConsumerWidget {
   const HistoryTab({super.key});
@@ -139,7 +141,7 @@ class _HistoryRow extends StatelessWidget {
         'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
       ];
-      return '${date.day} ${months[date.month - 1]}';
+      return '${date.day} ${tr(months[date.month - 1])}';
     } catch (_) {
       return isoDate;
     }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -6,6 +6,8 @@ import '../../core/models/spiritual_model.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/spiritual_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 class SpiritualScreen extends StatelessWidget {
   const SpiritualScreen({super.key});
@@ -17,7 +19,7 @@ class SpiritualScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Spiritual'),
-          bottom: const TabBar(tabs: [Tab(text: 'Today'), Tab(text: 'Practices')]),
+          bottom: const TabBar(tabs: [Tab(child: Text('Today')), Tab(child: Text('Practices'))]),
         ),
         body: const TabBarView(children: [_TodayTab(), _PracticesTab()]),
       ),
@@ -103,7 +105,7 @@ class _TodayTab extends ConsumerWidget {
           controller: controller,
           autofocus: true,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: 'Add a note for today...'),
+          decoration: InputDecoration(hintText: tr('Add a note for today...')),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
@@ -192,7 +194,7 @@ class _PracticeToggleState extends State<_PracticeToggle> {
             IconButton(
               icon: const Icon(Icons.edit_note_outlined, color: AppColors.textMuted),
               onPressed: widget.onEditNote,
-              tooltip: 'Add a note',
+              tooltip: tr('Add a note'),
             ),
             _isUpdating
                 ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.violet))
@@ -292,7 +294,7 @@ class _PracticesTabState extends ConsumerState<_PracticesTab> {
                   Expanded(
                     child: TextField(
                       controller: _newPracticeController,
-                      decoration: const InputDecoration(hintText: 'Add a practice (e.g. Méditation)'),
+                      decoration: InputDecoration(hintText: tr('Add a practice (e.g. Méditation)')),
                       onSubmitted: (_) => _addPractice(),
                     ),
                   ),

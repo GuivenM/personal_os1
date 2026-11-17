@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
@@ -6,6 +6,8 @@ import '../../core/models/music_model.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/music_providers.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/i18n/text.dart';
 
 class MusicScreen extends ConsumerWidget {
   const MusicScreen({super.key});
@@ -319,7 +321,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            TextField(controller: _projectController, decoration: const InputDecoration(labelText: 'Project (optional)')),
+            TextField(controller: _projectController, decoration: InputDecoration(labelText: tr('Project (optional)'))),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -327,7 +329,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
                   child: TextField(
                     controller: _durationController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Duration (minutes)'),
+                    decoration: InputDecoration(labelText: tr('Duration (minutes)')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -336,7 +338,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
                     onTap: _pickDate,
                     borderRadius: BorderRadius.circular(14),
                     child: InputDecorator(
-                      decoration: const InputDecoration(labelText: 'Date'),
+                      decoration: InputDecoration(labelText: tr('Date')),
                       child: Text(_formatApiDate(_date)),
                     ),
                   ),
@@ -344,7 +346,7 @@ class _AddSessionSheetState extends ConsumerState<_AddSessionSheet> {
               ],
             ),
             const SizedBox(height: 14),
-            TextField(controller: _notesController, maxLines: 3, decoration: const InputDecoration(labelText: 'Notes (optional)')),
+            TextField(controller: _notesController, maxLines: 3, decoration: InputDecoration(labelText: tr('Notes (optional)'))),
             if (_error != null) ...[
               const SizedBox(height: 14),
               Text(_error!, style: const TextStyle(color: AppColors.rouge, fontSize: 13)),
