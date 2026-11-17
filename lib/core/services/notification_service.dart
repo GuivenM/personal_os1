@@ -123,16 +123,6 @@ String _localDate({int plusDays = 0}) {
   return '${d.year}-${two(d.month)}-${two(d.day)}';
 }
 
-/// Last-resort timezone guess when the device's IANA name can't be read:
-/// any zone whose offset right now equals the device's.
-tz.Location _guessLocationByOffset() {
-  final offset = DateTime.now().timeZoneOffset;
-  for (final location in tz.timeZoneDatabase.locations.values) {
-    if (tz.TZDateTime.now(location).timeZoneOffset == offset) return location;
-  }
-  return tz.UTC;
-}
-
 /// Tells the user the tap didn't register (offline, expired session...) so
 /// they don't wrongly believe the block was validated.
 Future<void> _showDoneFailed(String blockName) async {
@@ -179,17 +169,12 @@ class NotificationService {
     _initialized = true;
 
     tz_data.initializeTimeZones();
-    // Reminders must follow the user's own clock: use the device timezone,
-    // fall back to the zone whose current offset matches the device's, and
-    // only then to UTC (the `timezone` package default).
+    // Reminders must follow the user's own clock (see device_timezone.dart);
+    // UTC, the `timezone` package default, if nothing matches.
     try {
       final name = await deviceTimezone();
-      tz.setLocalLocation(name != null ? tz.getLocation(name) : _guessLocationByOffset());
-    } catch (_) {
-      try {
-        tz.setLocalLocation(_guessLocationByOffset());
-      } catch (_) {}
-    }
+      if (name != null) tz.setLocalLocation(tz.getLocation(name));
+    } catch (_) {}
 
     // A dedicated flat white silhouette, not the full-color launcher
     // icon — Android composites status-bar/notification icons itself
@@ -340,7 +325,8 @@ class NotificationService {
 
   /// The "Done" button validates the block straight from the notification
   /// (see [notificationTapBackground]) without opening the app.
-  static const NotificationDetails _blockDetails = NotificationDetails(
+  // A getter, not a const: the texts depend on the language chosen at runtime.
+  static NotificationDetails get _blockDetails => NotificationDetails(
     android: AndroidNotificationDetails(
       'block_reminders',
       tr('Block reminders'),
