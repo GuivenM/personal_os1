@@ -17,6 +17,7 @@ class StorageService {
   static const _tokenKey = 'auth_token';
   static const _usernameKey = 'auth_username';
   static const _serverUrlKey = 'server_url';
+  static const _onboardingPendingKey = 'onboarding_pending';
   static const _languagePrefKey = 'app_language_pref';
   static const _languageResolvedKey = 'app_language_resolved';
 
@@ -124,6 +125,19 @@ class StorageService {
     if (server != null) await saveServerUrl(server);
     if (languagePref != null) await saveLanguagePreference(languagePref);
     if (languageResolved != null) await saveResolvedLanguage(languageResolved);
+  }
+
+  // --- Onboarding ---------------------------------------------------------
+
+  /// True right after sign-up, until the welcome screens are finished or skipped.
+  Future<bool> readOnboardingPending() async => (await _storage.read(key: _onboardingPendingKey)) == '1';
+
+  Future<void> saveOnboardingPending(bool pending) async {
+    if (pending) {
+      await _storage.write(key: _onboardingPendingKey, value: '1');
+    } else {
+      await _storage.delete(key: _onboardingPendingKey);
+    }
   }
 
   // --- Language -----------------------------------------------------------

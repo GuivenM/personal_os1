@@ -14,11 +14,9 @@ const Map<String, String> kFrExact = {
   'Music': 'Musique',
   'Practice and listening sessions': 'Sessions de pratique et d\'écoute',
   'Health': 'Santé',
-  'Sleep, exercise and food check-ins':
-      'Suivi du sommeil, du sport et de l\'alimentation',
+  'Sleep, exercise and food check-ins': 'Suivi du sommeil, du sport et de l\'alimentation',
   'Quit tracker': 'Suivi d\'arrêt',
-  'Days without a habit you want to stop':
-      'Jours sans l\'habitude que tu veux arrêter',
+  'Days without a habit you want to stop': 'Jours sans l\'habitude que tu veux arrêter',
   'Spiritual': 'Spirituel',
   'Daily practices and reflection': 'Pratiques quotidiennes et réflexion',
   'Monthly AI recap': 'Bilan mensuel IA',
@@ -55,28 +53,23 @@ const Map<String, String> kFrExact = {
   '1 year': '1 an',
   '3 years': '3 ans',
   '5 years': '5 ans',
-  'Confirm your fingerprint to enable it':
-      'Confirme ton empreinte pour l\'activer',
+  'Confirm your fingerprint to enable it': 'Confirme ton empreinte pour l\'activer',
   'Unlock Personal OS': 'Déverrouiller Personal OS',
   'Sign in with password?': 'Te connecter avec ton mot de passe ?',
   'This removes the PIN from this device. You can set a new one after signing in.': 'Cela supprime le code PIN de cet appareil. Tu pourras en définir un nouveau après la connexion.',
   'Cancel': 'Annuler',
   'Continue': 'Continuer',
   'Enter your PIN': 'Saisis ton code PIN',
-  'Forgot PIN? Sign in with password':
-      'PIN oublié ? Connecte-toi avec ton mot de passe',
+  'Forgot PIN? Sign in with password': 'PIN oublié ? Connecte-toi avec ton mot de passe',
   'Connected.': 'Connecté.',
   'Can\'t reach this server.': 'Impossible de joindre ce serveur.',
-  'That does not look like a valid address.':
-      'Cette adresse ne semble pas valide.',
-  'Something went wrong. Please try again.':
-      'Une erreur est survenue. Réessaie.',
+  'That does not look like a valid address.': 'Cette adresse ne semble pas valide.',
+  'Something went wrong. Please try again.': 'Une erreur est survenue. Réessaie.',
   'Create your account.': 'Crée ton compte.',
   'Build your life with intention.': 'Construis ta vie avec intention.',
   'Username': 'Nom d\'utilisateur',
   'Enter your username': 'Saisis ton nom d\'utilisateur',
-  '3–32 characters: letters, digits, _ . -':
-      '3 à 32 caractères : lettres, chiffres, _ . -',
+  '3–32 characters: letters, digits, _ . -': '3 à 32 caractères : lettres, chiffres, _ . -',
   'Password': 'Mot de passe',
   'Enter your password': 'Saisis ton mot de passe',
   'At least 8 characters': 'Au moins 8 caractères',
@@ -89,22 +82,16 @@ const Map<String, String> kFrExact = {
   'Create an account': 'Créer un compte',
   'Server': 'Serveur',
   'Server address': 'Adresse du serveur',
-  'Leave empty to use the default server.':
-      'Laisse vide pour utiliser le serveur par défaut.',
+  'Leave empty to use the default server.': 'Laisse vide pour utiliser le serveur par défaut.',
   'Save & test': 'Enregistrer et tester',
-  'Too easy to guess. Pick another PIN.':
-      'Trop facile à deviner. Choisis un autre code.',
-  'PINs didn\'t match. Start again.':
-      'Les codes ne correspondent pas. Recommence.',
-  'Fingerprint not enabled. You can retry in More → Security.':
-      'Empreinte non activée. Tu peux réessayer dans Plus → Sécurité.',
+  'Too easy to guess. Pick another PIN.': 'Trop facile à deviner. Choisis un autre code.',
+  'PINs didn\'t match. Start again.': 'Les codes ne correspondent pas. Recommence.',
+  'Fingerprint not enabled. You can retry in More → Security.': 'Empreinte non activée. Tu peux réessayer dans Plus → Sécurité.',
   'Confirm your PIN': 'Confirme ton code PIN',
-  'You will use it instead of your password.':
-      'Tu l\'utiliseras à la place de ton mot de passe.',
+  'You will use it instead of your password.': 'Tu l\'utiliseras à la place de ton mot de passe.',
   'Skip for now': 'Passer pour l\'instant',
   'Unlock with your fingerprint?': 'Déverrouiller avec ton empreinte ?',
-  'The PIN stays available as a fallback.':
-      'Le code PIN reste disponible en secours.',
+  'The PIN stays available as a fallback.': 'Le code PIN reste disponible en secours.',
   'Enable fingerprint': 'Activer l\'empreinte',
   'Not now': 'Pas maintenant',
   'Book': 'Livre',
@@ -129,8 +116,7 @@ const Map<String, String> kFrExact = {
   'Add book': 'Ajouter le livre',
   'Dashboard': 'Tableau de bord',
   'Log out': 'Se déconnecter',
-  'Could not load your dashboard.':
-      'Impossible de charger ton tableau de bord.',
+  'Could not load your dashboard.': 'Impossible de charger ton tableau de bord.',
   'Hello.': 'Bonjour.',
   'Streak': 'Série',
   'Projects': 'Projets',
@@ -141,8 +127,7 @@ const Map<String, String> kFrExact = {
   'CURRENT': 'EN COURS',
   'NOW': 'MAINTENANT',
   'No blocks scheduled for today.': 'Aucun bloc prévu aujourd\'hui.',
-  'Could not load today\'s health log.':
-      'Impossible de charger le suivi santé du jour.',
+  'Could not load today\'s health log.': 'Impossible de charger le suivi santé du jour.',
   'Did you get a good night\'s sleep?': 'As-tu bien dormi cette nuit ?',
   'Did you move your body today?': 'As-tu bougé aujourd\'hui ?',
   'Did you eat well today?': 'As-tu bien mangé aujourd\'hui ?',
@@ -156,8 +141,7 @@ const Map<String, String> kFrExact = {
   '●  Saving...': '●  Enregistrement...',
   '✓  Saved': '✓  Enregistré',
   'Could not save': 'Échec de l\'enregistrement',
-  'Could not load your journal entries.':
-      'Impossible de charger tes entrées de journal.',
+  'Could not load your journal entries.': 'Impossible de charger tes entrées de journal.',
   'No entries yet.': 'Aucune entrée pour l\'instant.',
   'Monday': 'lundi',
   'Tuesday': 'mardi',
@@ -196,8 +180,7 @@ const Map<String, String> kFrExact = {
   'Oct': 'oct.',
   'Nov': 'nov.',
   'Dec': 'déc.',
-  'Could not load your learning sessions.':
-      'Impossible de charger tes sessions d\'apprentissage.',
+  'Could not load your learning sessions.': 'Impossible de charger tes sessions d\'apprentissage.',
   'No sessions logged yet.': 'Aucune session enregistrée pour l\'instant.',
   'Enter a valid duration in minutes.': 'Saisis une durée valide en minutes.',
   'Log a session': 'Enregistrer une session',
@@ -208,8 +191,7 @@ const Map<String, String> kFrExact = {
   'Resource (optional)': 'Ressource (facultatif)',
   'Level': 'Niveau',
   'Save session': 'Enregistrer la session',
-  'Could not load your music sessions.':
-      'Impossible de charger tes sessions de musique.',
+  'Could not load your music sessions.': 'Impossible de charger tes sessions de musique.',
   'By type': 'Par type',
   'Recent projects': 'Projets récents',
   'Project (optional)': 'Projet (facultatif)',
@@ -225,8 +207,7 @@ const Map<String, String> kFrExact = {
   'Lock now': 'Verrouiller maintenant',
   'Remove PIN': 'Supprimer le code PIN',
   'Remove PIN?': 'Supprimer le code PIN ?',
-  'The app will open without asking for a PIN or fingerprint.':
-      'L\'app s\'ouvrira sans demander de code PIN ni d\'empreinte.',
+  'The app will open without asking for a PIN or fingerprint.': 'L\'app s\'ouvrira sans demander de code PIN ni d\'empreinte.',
   'Remove': 'Supprimer',
   'Language': 'Langue',
   'System default': 'Langue du téléphone',
@@ -238,8 +219,7 @@ const Map<String, String> kFrExact = {
   'History': 'Historique',
   'Nothing logged yet.': 'Rien d\'enregistré pour l\'instant.',
   'Delete for good?': 'Supprimer définitivement ?',
-  'This removes the counter and all its history. It cannot be undone.':
-      'Cela supprime le compteur et tout son historique. Action irréversible.',
+  'This removes the counter and all its history. It cannot be undone.': 'Cela supprime le compteur et tout son historique. Action irréversible.',
   'Delete': 'Supprimer',
   'day': 'jour',
   'days': 'jours',
@@ -258,8 +238,7 @@ const Map<String, String> kFrExact = {
   'A slip is not the end.': 'Une rechute n\'est pas la fin.',
   'Log it and restart': 'Enregistrer et repartir',
   'How strong? (optional)': 'Quelle intensité ? (facultatif)',
-  'What set it off? (optional)':
-      'Qu\'est-ce qui l\'a déclenchée ? (facultatif)',
+  'What set it off? (optional)': 'Qu\'est-ce qui l\'a déclenchée ? (facultatif)',
   'Note (optional)': 'Note (facultatif)',
   'Add': 'Ajouter',
   'Archived': 'Archivés',
@@ -269,37 +248,28 @@ const Map<String, String> kFrExact = {
   'What do you want to stop?': 'Que veux-tu arrêter ?',
   'Name': 'Nom',
   'Days already clean (optional)': 'Jours déjà tenus (facultatif)',
-  'Leave empty to start counting now.':
-      'Laisse vide pour commencer à compter maintenant.',
+  'Leave empty to start counting now.': 'Laisse vide pour commencer à compter maintenant.',
   'Cost per day (optional)': 'Coût par jour (facultatif)',
   'To see how much you save.': 'Pour voir combien tu économises.',
   'Start tracking': 'Commencer le suivi',
   'Big streak milestones': 'Grands jalons de série',
   'Streak milestones': 'Jalons de série',
-  'A big celebration every 28 days of streak.':
-      'Une grande célébration tous les 28 jours de série.',
-  'A congratulation every 7 days of streak.':
-      'Des félicitations tous les 7 jours de série.',
-  'Open the app to validate it manually.':
-      'Ouvre l\'app pour le valider à la main.',
+  'A big celebration every 28 days of streak.': 'Une grande célébration tous les 28 jours de série.',
+  'A congratulation every 7 days of streak.': 'Des félicitations tous les 7 jours de série.',
+  'Open the app to validate it manually.': 'Ouvre l\'app pour le valider à la main.',
   'Block reminders': 'Rappels de blocs',
-  'Reminds you 5 minutes before each scheduled block starts.':
-      'Te rappelle 5 minutes avant le début de chaque bloc.',
+  'Reminds you 5 minutes before each scheduled block starts.': 'Te rappelle 5 minutes avant le début de chaque bloc.',
   'Done': 'Fait',
   '🏆 Milestone reached': '🏆 Jalon atteint',
-  'One full day. This is how it starts.':
-      'Une journée complète. C\'est comme ça que ça commence.',
+  'One full day. This is how it starts.': 'Une journée complète. C\'est comme ça que ça commence.',
   'Quit tracker milestones': 'Jalons du suivi d\'arrêt',
   'Celebrates each milestone of your quit tracker, the moment it is reached.': 'Célèbre chaque jalon de ton suivi d\'arrêt à l\'instant où il est atteint.',
   'Test notification': 'Notification de test',
-  'If you can see this, notifications are working.':
-      'Si tu vois ça, les notifications fonctionnent.',
-  'One full week of showing up. Keep going.':
-      'Une semaine complète de présence. Continue.',
+  'If you can see this, notifications are working.': 'Si tu vois ça, les notifications fonctionnent.',
+  'One full week of showing up. Keep going.': 'Une semaine complète de présence. Continue.',
   'Legend mode': 'Mode légende',
   'Keep going': 'Continue',
-  '🧊 Freeze used this week — it comes back on Monday.':
-      '🧊 Freeze utilisé cette semaine — il revient lundi.',
+  '🧊 Freeze used this week — it comes back on Monday.': '🧊 Freeze utilisé cette semaine — il revient lundi.',
   '🧊 Streak freeze ready — one missed day this week won\'t break your streak.': '🧊 Freeze de série prêt — un jour manqué cette semaine ne cassera pas ta série.',
   'Planning': 'Planning',
   'Today': 'Aujourd\'hui',
@@ -311,13 +281,11 @@ const Map<String, String> kFrExact = {
   'Import': 'Importer',
   'Copy as sheet': 'Copier en feuille',
   'No blocks for this day.': 'Aucun bloc pour ce jour.',
-  'Week copied. Paste it into Google Sheets or Excel.':
-      'Semaine copiée. Colle-la dans Google Sheets ou Excel.',
+  'Week copied. Paste it into Google Sheets or Excel.': 'Semaine copiée. Colle-la dans Google Sheets ou Excel.',
   'Name is required.': 'Le nom est obligatoire.',
   'End must be after start.': 'La fin doit être après le début.',
   'Could not save changes.': 'Impossible d\'enregistrer les modifications.',
-  'This block and its completion history will be removed. This cannot be undone.':
-      'Ce bloc et son historique seront supprimés. Action irréversible.',
+  'This block and its completion history will be removed. This cannot be undone.': 'Ce bloc et son historique seront supprimés. Action irréversible.',
   'Could not delete the block.': 'Impossible de supprimer le bloc.',
   'Edit block': 'Modifier le bloc',
   'Description': 'Description',
@@ -342,29 +310,22 @@ const Map<String, String> kFrExact = {
   'Could not load your history.': 'Impossible de charger ton historique.',
   'day streak': 'jours de série',
   'No history yet.': 'Aucun historique pour l\'instant.',
-  'Could not load today\'s schedule.':
-      'Impossible de charger le planning du jour.',
-  'No blocks defined yet. Add some from the Edit tab.':
-      'Aucun bloc défini. Ajoutes-en depuis l\'onglet Modifier.',
-  'Could not load the week template.':
-      'Impossible de charger le planning de la semaine.',
+  'Could not load today\'s schedule.': 'Impossible de charger le planning du jour.',
+  'No blocks defined yet. Add some from the Edit tab.': 'Aucun bloc défini. Ajoutes-en depuis l\'onglet Modifier.',
+  'Could not load the week template.': 'Impossible de charger le planning de la semaine.',
   'Partial': 'Partiel',
   'Skipped': 'Ignoré',
   'To do': 'À faire',
-  'Could not initialize today\'s blocks.':
-      'Impossible d\'initialiser les blocs du jour.',
+  'Could not initialize today\'s blocks.': 'Impossible d\'initialiser les blocs du jour.',
   'Stats': 'Stats',
   'Coming soon': 'Bientôt disponible',
   'Practices': 'Pratiques',
-  'Could not load today\'s practices.':
-      'Impossible de charger les pratiques du jour.',
-  'No active practices yet — add one in the Practices tab.':
-      'Aucune pratique active — ajoutes-en une dans l\'onglet Pratiques.',
+  'Could not load today\'s practices.': 'Impossible de charger les pratiques du jour.',
+  'No active practices yet — add one in the Practices tab.': 'Aucune pratique active — ajoutes-en une dans l\'onglet Pratiques.',
   'Add a note for today...': 'Ajoute une note pour aujourd\'hui...',
   'Add a note': 'Ajouter une note',
   'Could not load your practices.': 'Impossible de charger tes pratiques.',
-  'No practices yet — add your first one below.':
-      'Aucune pratique — ajoute la première ci-dessous.',
+  'No practices yet — add your first one below.': 'Aucune pratique — ajoute la première ci-dessous.',
   'Add a practice (e.g. Méditation)': 'Ajouter une pratique (ex. Méditation)',
   'My vision': 'Ma vision',
   'Goals': 'Objectifs',
@@ -372,97 +333,59 @@ const Map<String, String> kFrExact = {
   'What are you building, and why?': 'Que construis-tu, et pourquoi ?',
   'Write your vision...': 'Écris ta vision...',
   'Could not load your goals.': 'Impossible de charger tes objectifs.',
-  'No goals for this horizon yet.':
-      'Aucun objectif pour cet horizon pour l\'instant.',
+  'No goals for this horizon yet.': 'Aucun objectif pour cet horizon pour l\'instant.',
+  'Could not load your stats.': 'Impossible de charger tes statistiques.',
+  'Current streak': 'Série en cours',
+  'Best streak': 'Meilleure série',
+  'Perfect days': 'Journées parfaites',
+  'Blocks done': 'Blocs terminés',
+  'Your stats appear after your first days. Keep going!': 'Tes statistiques apparaîtront après tes premiers jours. Continue !',
+  'Tap a day to see its details.': 'Touche un jour pour voir le détail.',
+  'Completion': 'Réussite',
+  'Last 7 days': '7 derniers jours',
+  'Last 30 days': '30 derniers jours',
+  'By weekday': 'Par jour de la semaine',
+  'Less': 'Moins',
+  'A perfect day means every planned block was done.': 'Une journée parfaite = tous les blocs prévus sont faits.',
+  'Skip': 'Passer',
+  'Next': 'Suivant',
+  'Review my week': 'Voir ma semaine',
+  'How it works': 'Comment ça marche',
+  'Your day, in blocks': 'Ta journée, en blocs',
+  'Your week is a set of time blocks: morning routine, focus time, exercise... We prepared a starter week for you. Make it yours in Planning → Edit.': 'Ta semaine est un ensemble de blocs horaires : routine du matin, temps de concentration, sport... Nous avons préparé une semaine type pour toi. Adapte-la dans Planning → Modifier.',
+  'Reminders that find you': 'Des rappels qui te trouvent',
+  'You get a notification 5 minutes before each block, even when the app is closed. Tap Done right from the notification.': 'Tu reçois une notification 5 minutes avant chaque bloc, même quand l\'app est fermée. Appuie sur Fait directement depuis la notification.',
+  'Send a test notification': 'Envoyer une notification de test',
+  'Keep your streak': 'Garde ta série',
+  'Complete at least one block a day to grow your streak. Missed a day? One freeze per week protects it. You will celebrate every 7 days.': 'Termine au moins un bloc par jour pour faire grandir ta série. Un jour manqué ? Un freeze par semaine la protège. Tu fêteras chaque tranche de 7 jours.',
+  'Make it yours': 'Fais-en ton app',
+  'Pick what you want to use. You can change this anytime in More → Choose modules.': 'Choisis ce que tu veux utiliser. Tu pourras changer à tout moment dans Plus → Choisir les modules.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
 const List<List<String>> kFrPatterns = [
-  [
-    'The counter restarts now, but your best run ({#0} days) and everything you built stay. If it keeps being hard to handle alone, talking to someone you trust or a professional can help.',
-    'Le compteur repart maintenant, mais ta meilleure série ({#0} jours) et tout ce que tu as construit restent. Si c\'est trop dur à gérer seul(e), en parler à une personne de confiance ou à un professionnel peut aider.',
-  ],
-  [
-    'Ready: {#0} block(s) will be created ({1}).\nThis deletes {#2} existing block(s) and their history.',
-    'Prêt : {#0} bloc(s) seront créés ({1}).\nCela supprime {#2} bloc(s) existant(s) et leur historique.',
-  ],
-  [
-    '{#0} weeks without breaking the chain. This is no longer a streak, it is who you are now.',
-    '{#0} semaines sans casser la chaîne. Ce n\'est plus une série, c\'est devenu ce que tu es.',
-  ],
-  [
-    '{#0} of {#1} optional modules · change anytime',
-    '{#0} modules facultatifs sur {#1} · modifiable à tout moment',
-  ],
-  [
-    'Ready: {#0} block(s) will be created ({1}).',
-    'Prêt : {#0} bloc(s) seront créés ({1}).',
-  ],
-  [
-    '{#0} weeks in a row. The habit is real.',
-    '{#0} semaines d\'affilée. L\'habitude est bien installée.',
-  ],
-  [
-    'Too many attempts. Try again in {#0}s.',
-    'Trop de tentatives. Réessaie dans {#0} s.',
-  ],
-  [
-    'Next milestone: {#0} days · {#1} to go',
-    'Prochain jalon : {#0} jours · encore {#1}',
-  ],
-  [
-    '{#0} done · {#1} reading · {#2} total',
-    '{#0} terminés · {#1} en cours · {#2} au total',
-  ],
-  [
-    '{#0} block(s) left · {#1} completed',
-    '{#0} bloc(s) restant(s) · {#1} terminé(s)',
-  ],
-  [
-    '{#0} blocks left · {#1} completed',
-    '{#0} bloc(s) restant(s) · {#1} terminé(s)',
-  ],
-  [
-    'Could not save the new order: {0}',
-    'Impossible d\'enregistrer le nouvel ordre : {0}',
-  ],
-  [
-    'Wrong PIN. {#0} attempt(s) left.',
-    'Code PIN incorrect. {#0} tentative(s) restante(s).',
-  ],
-  [
-    'Could not delete this quote: {0}',
-    'Impossible de supprimer cette citation : {0}',
-  ],
-  [
-    '{#0} block left · {#1} completed',
-    '{#0} bloc(s) restant(s) · {#1} terminé(s)',
-  ],
-  [
-    'Could not update this block: {0}',
-    'Impossible de mettre à jour ce bloc : {0}',
-  ],
-  [
-    'Could not add this practice: {0}',
-    'Impossible d\'ajouter cette pratique : {0}',
-  ],
-  [
-    'Could not add this session: {0}',
-    'Impossible d\'ajouter cette session : {0}',
-  ],
+  ['The counter restarts now, but your best run ({#0} days) and everything you built stay. If it keeps being hard to handle alone, talking to someone you trust or a professional can help.', 'Le compteur repart maintenant, mais ta meilleure série ({#0} jours) et tout ce que tu as construit restent. Si c\'est trop dur à gérer seul(e), en parler à une personne de confiance ou à un professionnel peut aider.'],
+  ['Ready: {#0} block(s) will be created ({1}).\nThis deletes {#2} existing block(s) and their history.', 'Prêt : {#0} bloc(s) seront créés ({1}).\nCela supprime {#2} bloc(s) existant(s) et leur historique.'],
+  ['{#0} weeks without breaking the chain. This is no longer a streak, it is who you are now.', '{#0} semaines sans casser la chaîne. Ce n\'est plus une série, c\'est devenu ce que tu es.'],
+  ['{#0} of {#1} optional modules · change anytime', '{#0} modules facultatifs sur {#1} · modifiable à tout moment'],
+  ['Ready: {#0} block(s) will be created ({1}).', 'Prêt : {#0} bloc(s) seront créés ({1}).'],
+  ['{#0} weeks in a row. The habit is real.', '{#0} semaines d\'affilée. L\'habitude est bien installée.'],
+  ['Too many attempts. Try again in {#0}s.', 'Trop de tentatives. Réessaie dans {#0} s.'],
+  ['Next milestone: {#0} days · {#1} to go', 'Prochain jalon : {#0} jours · encore {#1}'],
+  ['{#0} done · {#1} reading · {#2} total', '{#0} terminés · {#1} en cours · {#2} au total'],
+  ['{#0} block(s) left · {#1} completed', '{#0} bloc(s) restant(s) · {#1} terminé(s)'],
+  ['{#0} blocks left · {#1} completed', '{#0} bloc(s) restant(s) · {#1} terminé(s)'],
+  ['Could not save the new order: {0}', 'Impossible d\'enregistrer le nouvel ordre : {0}'],
+  ['Wrong PIN. {#0} attempt(s) left.', 'Code PIN incorrect. {#0} tentative(s) restante(s).'],
+  ['Could not delete this quote: {0}', 'Impossible de supprimer cette citation : {0}'],
+  ['{#0} block left · {#1} completed', '{#0} bloc(s) restant(s) · {#1} terminé(s)'],
+  ['Could not update this block: {0}', 'Impossible de mettre à jour ce bloc : {0}'],
+  ['Could not add this practice: {0}', 'Impossible d\'ajouter cette pratique : {0}'],
+  ['Could not add this session: {0}', 'Impossible d\'ajouter cette session : {0}'],
   ['Craving held · intensity {#0}/5', 'Envie surmontée · intensité {#0}/5'],
-  [
-    'Wrong PIN. Try again in {#0}s.',
-    'Code PIN incorrect. Réessaie dans {#0} s.',
-  ],
-  [
-    'Could not add this quote: {0}',
-    'Impossible d\'ajouter cette citation : {0}',
-  ],
-  [
-    'Could not update status: {0}',
-    'Impossible de mettre à jour le statut : {0}',
-  ],
+  ['Wrong PIN. Try again in {#0}s.', 'Code PIN incorrect. Réessaie dans {#0} s.'],
+  ['Could not add this quote: {0}', 'Impossible d\'ajouter cette citation : {0}'],
+  ['Could not update status: {0}', 'Impossible de mettre à jour le statut : {0}'],
   ['Next: {#0} days · {#1} to go', 'Prochain : {#0} jours · encore {#1}'],
   ['Could not add this goal: {0}', 'Impossible d\'ajouter cet objectif : {0}'],
   ['Couldn\'t mark "{0}" as done', 'Impossible de marquer « {0} » comme fait'],
@@ -470,8 +393,10 @@ const List<List<String>> kFrPatterns = [
   ['{0} total · {#1} session', '{0} au total · {#1} session(s)'],
   ['🏆 {#0} days. Incredible.', '🏆 {#0} jours. Incroyable.'],
   ['Choose a {#0}-digit PIN', 'Choisis un code PIN à {#0} chiffres'],
+  ['{0} · no blocks planned', '{0} · aucun bloc prévu'],
   ['{0} total · mostly {1}', '{0} au total · surtout {1}'],
   ['{#0} days. Keep going.', '{#0} jours. Continue.'],
+  ['{0} · {#1}/{#2} blocks', '{0} · {#1}/{#2} blocs'],
   ['Import {#0} block(s)', 'Importer {#0} bloc(s)'],
   ['Could not save: {0}', 'Échec de l\'enregistrement : {0}'],
   ['Could not load: {0}', 'Impossible de charger : {0}'],
@@ -482,6 +407,7 @@ const List<List<String>> kFrPatterns = [
   ['{#0}/{#1} today', '{#0}/{#1} aujourd\'hui'],
   ['{#0} characters', '{#0} caractères'],
   ['New block · {0}', 'Nouveau bloc · {0}'],
+  ['Last {#0} weeks', '{#0} dernières semaines'],
   ['Delete "{0}"?', 'Supprimer « {0} » ?'],
   ['Trigger: {0}', 'Déclencheur : {0}'],
   ['Copy {0} to…', 'Copier {0} vers…'],
@@ -511,8 +437,7 @@ const Map<String, String> kEnExact = {
   'Novembre': 'November',
   'Décembre': 'December',
   'Génération du résumé en cours — le modèle relit tout ton mois, ça peut prendre quelques secondes.': 'Generating your summary — the model is rereading your whole month, this may take a few seconds.',
-  'Impossible de générer le résumé du mois.':
-      'Could not generate the monthly summary.',
+  'Impossible de générer le résumé du mois.': 'Could not generate the monthly summary.',
   'Réessayer': 'Retry',
   'En chiffres': 'By the numbers',
   'Blocs complétés': 'Completed blocks',
@@ -531,10 +456,8 @@ const Map<String, String> kEnExact = {
   'Username et mot de passe requis.': 'Username and password are required.',
   'Ce username est déjà utilisé.': 'This username is already taken.',
   'Les inscriptions sont fermées.': 'Registration is closed.',
-  'Trop de tentatives. Réessaie dans quelques minutes.':
-      'Too many attempts. Try again in a few minutes.',
-  'Trop de créations de compte depuis cette adresse. Réessaie plus tard.':
-      'Too many accounts created from this address. Try again later.',
+  'Trop de tentatives. Réessaie dans quelques minutes.': 'Too many attempts. Try again in a few minutes.',
+  'Trop de créations de compte depuis cette adresse. Réessaie plus tard.': 'Too many accounts created from this address. Try again later.',
   'Non authentifié — token manquant.': 'Not signed in — missing token.',
   'Utilisateur introuvable.': 'User not found.',
   'Session introuvable.': 'Session not found.',
@@ -561,24 +484,18 @@ const Map<String, String> kEnExact = {
   'Import invalide.': 'Invalid import.',
   'Format mois invalide (YYYY-MM).': 'Invalid month format (YYYY-MM).',
   'Clé API Gemini non configurée.': 'Gemini API key not configured.',
-  'Modules non pris en charge (migration manquante).':
-      'Modules are not supported yet (missing migration).',
-  'Fuseau horaire non pris en charge (migration manquante).':
-      'Time zones are not supported yet (missing migration).',
+  'Modules non pris en charge (migration manquante).': 'Modules are not supported yet (missing migration).',
+  'Fuseau horaire non pris en charge (migration manquante).': 'Time zones are not supported yet (missing migration).',
   'timezone : nom IANA invalide.': 'timezone: invalid IANA name.',
   'modules : une liste est attendue.': 'modules: a list is expected.',
   'Session expirée, reconnecte-toi.': 'Session expired, please sign in again.',
-  'Erreur réseau : impossible de contacter le serveur.':
-      'Network error: could not reach the server.',
+  'Erreur réseau : impossible de contacter le serveur.': 'Network error: could not reach the server.',
   'Route inconnue.': 'Unknown route.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
 const List<List<String>> kEnPatterns = [
-  [
-    'sommeil {#0}j · sport {#1}j · alim. {#2}j',
-    'sleep {#0}d · exercise {#1}d · food {#2}d',
-  ],
+  ['sommeil {#0}j · sport {#1}j · alim. {#2}j', 'sleep {#0}d · exercise {#1}d · food {#2}d'],
   ['Santé — {#0} jours loggés', 'Health — {#0} days logged'],
   ['{0} — {#1}j', '{0} — {#1}d'],
   ['{#0}j', '{#0}d'],

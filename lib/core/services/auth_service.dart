@@ -201,6 +201,7 @@ class AuthService extends StateNotifier<AuthState> {
       );
       await _storage.saveToken(result.token);
       await _storage.saveUsername(result.user.username);
+      await _storage.saveOnboardingPending(true); // welcome screens for new accounts
       state = AuthState(status: AuthStatus.authenticated, user: result.user);
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());

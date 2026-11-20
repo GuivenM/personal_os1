@@ -15,6 +15,8 @@ void main() {
       expect(I18n.translate('days clean'), 'jours sans rechute');
       expect(I18n.translate('Phase 2 · Building yourself'), 'Phase 2 · Se construire');
       expect(I18n.translate('Copy Monday to…'), 'Copier lundi vers…');
+      expect(I18n.translate('Last 17 weeks'), '17 dernières semaines');
+      expect(I18n.translate('Mon 16 Nov · 4/6 blocks'), 'Mon 16 Nov · 4/6 blocs');
       expect(I18n.translate('Ready: 12 block(s) will be created (Mon 3, Tue 2).'),
           'Prêt : 12 bloc(s) seront créés (Lun 3, Mar 2).');
     });

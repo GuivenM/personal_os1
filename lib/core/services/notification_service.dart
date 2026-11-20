@@ -140,7 +140,7 @@ Future<void> _showDoneFailed(String blockName) async {
         tr('Block reminders'),
         importance: Importance.high,
         priority: Priority.high,
-        color: Color(0xFF6C5CE7),
+        color: const Color(0xFF6C5CE7),
       ),
     ),
   );
@@ -247,9 +247,9 @@ class NotificationService {
             channelDescription: tr('Reminds you 5 minutes before each scheduled block starts.'),
             importance: Importance.high,
             priority: Priority.high,
-            color: Color(0xFF6C5CE7),
+            color: const Color(0xFF6C5CE7),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
@@ -333,7 +333,7 @@ class NotificationService {
       channelDescription: tr('Reminds you 5 minutes before each scheduled block starts.'),
       importance: Importance.high,
       priority: Priority.high,
-      color: Color(0xFF6C5CE7),
+      color: const Color(0xFF6C5CE7),
       actions: <AndroidNotificationAction>[
         AndroidNotificationAction(
           _actionDone,
@@ -343,7 +343,7 @@ class NotificationService {
         ),
       ],
     ),
-    iOS: DarwinNotificationDetails(),
+    iOS: const DarwinNotificationDetails(),
   );
 
   static const int _quitIdBase = 800000;
@@ -388,10 +388,10 @@ class NotificationService {
               channelDescription: tr('Celebrates each milestone of your quit tracker, the moment it is reached.'),
               importance: Importance.high,
               priority: Priority.high,
-              color: Color(0xFFF59E0B),
+              color: const Color(0xFFF59E0B),
               visibility: NotificationVisibility.private,
             ),
-            iOS: DarwinNotificationDetails(),
+            iOS: const DarwinNotificationDetails(),
           ),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
@@ -424,9 +424,9 @@ class NotificationService {
           channelDescription: tr('Reminds you 5 minutes before each scheduled block starts.'),
           importance: Importance.high,
           priority: Priority.high,
-          color: Color(0xFF6C5CE7),
+          color: const Color(0xFF6C5CE7),
         ),
-        iOS: DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
       ),
     );
   }

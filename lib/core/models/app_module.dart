@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 ///
 /// Ids must match `Helpers\Modules::ALL` in the API.
 enum AppModule {
-  books('Books', 'Reading list and progress', Icons.menu_book_outlined, true),
+  books('Books', 'Reading list and progress', Icons.menu_book_outlined, false),
   journal('Journal', 'Daily notes and reflection', Icons.edit_note_outlined, true),
-  vision('Vision & Goals', 'Where you are heading', Icons.flag_outlined, true),
-  learning('Learning', 'Track study sessions', Icons.school_outlined, true),
+  vision('Vision & Goals', 'Where you are heading', Icons.flag_outlined, false),
+  learning('Learning', 'Track study sessions', Icons.school_outlined, false),
   music('Music', 'Practice and listening sessions', Icons.music_note_outlined, false),
   health('Health', 'Sleep, exercise and food check-ins', Icons.favorite_outline, true),
   quit('Quit tracker', 'Days without a habit you want to stop', Icons.shield_outlined, true),
   spiritual('Spiritual', 'Daily practices and reflection', Icons.self_improvement_outlined, false),
-  recap('Monthly AI recap', 'A written review of your month', Icons.auto_awesome_outlined, true);
+  recap('Monthly AI recap', 'A written review of your month', Icons.auto_awesome_outlined, false);
 
   const AppModule(this.label, this.description, this.icon, this.onByDefaultAtSignup);
 

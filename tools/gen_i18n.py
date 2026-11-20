@@ -211,6 +211,31 @@ FR = [
 ("What are you building, and why?","Que construis-tu, et pourquoi ?"),("Write your vision...","Écris ta vision..."),
 ("Could not load your goals.","Impossible de charger tes objectifs."),("No goals for this horizon yet.","Aucun objectif pour cet horizon pour l'instant."),
 ("Add a goal for {0}","Ajouter un objectif pour {0}"),("Could not add this goal: {0}","Impossible d'ajouter cet objectif : {0}"),
+# stats
+("Could not load your stats.","Impossible de charger tes statistiques."),
+("Current streak","Série en cours"),("Best streak","Meilleure série"),("Perfect days","Journées parfaites"),("Blocks done","Blocs terminés"),
+("Last {#0} weeks","{#0} dernières semaines"),
+("Your stats appear after your first days. Keep going!","Tes statistiques apparaîtront après tes premiers jours. Continue !"),
+("Tap a day to see its details.","Touche un jour pour voir le détail."),
+("{0} · no blocks planned","{0} · aucun bloc prévu"),("{0} · {#1}/{#2} blocks","{0} · {#1}/{#2} blocs"),
+("Completion","Réussite"),("Last 7 days","7 derniers jours"),("Last 30 days","30 derniers jours"),
+("By weekday","Par jour de la semaine"),("Less","Moins"),
+("A perfect day means every planned block was done.","Une journée parfaite = tous les blocs prévus sont faits."),
+# onboarding
+("Skip","Passer"),("Next","Suivant"),("Review my week","Voir ma semaine"),("How it works","Comment ça marche"),
+("Your day, in blocks","Ta journée, en blocs"),
+("Your week is a set of time blocks: morning routine, focus time, exercise... We prepared a starter week for you. Make it yours in Planning → Edit.",
+ "Ta semaine est un ensemble de blocs horaires : routine du matin, temps de concentration, sport... Nous avons préparé une semaine type pour toi. Adapte-la dans Planning → Modifier."),
+("Reminders that find you","Des rappels qui te trouvent"),
+("You get a notification 5 minutes before each block, even when the app is closed. Tap Done right from the notification.",
+ "Tu reçois une notification 5 minutes avant chaque bloc, même quand l'app est fermée. Appuie sur Fait directement depuis la notification."),
+("Send a test notification","Envoyer une notification de test"),
+("Keep your streak","Garde ta série"),
+("Complete at least one block a day to grow your streak. Missed a day? One freeze per week protects it. You will celebrate every 7 days.",
+ "Termine au moins un bloc par jour pour faire grandir ta série. Un jour manqué ? Un freeze par semaine la protège. Tu fêteras chaque tranche de 7 jours."),
+("Make it yours","Fais-en ton app"),
+("Pick what you want to use. You can change this anytime in More → Choose modules.",
+ "Choisis ce que tu veux utiliser. Tu pourras changer à tout moment dans Plus → Choisir les modules."),
 ]
 # Generic compositions: identity, but their parts get translated.
 FR_COMPOSE = ["{0} · {1} · {2}","{0} · {1}","{0}, {1}","{0} {#1}","Phase {0} · {1}"]

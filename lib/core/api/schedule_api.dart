@@ -1,5 +1,6 @@
 import '../api/api_client.dart';
 import '../models/schedule_model.dart';
+import '../models/stats_model.dart';
 
 class ScheduleApi {
   ScheduleApi(this._client);
@@ -22,6 +23,12 @@ class ScheduleApi {
   Future<ScheduleHistoryResponse> getHistory() async {
     final json = await _client.get('/schedule/history');
     return ScheduleHistoryResponse.fromJson(json as Map<String, dynamic>);
+  }
+
+  /// GET /schedule/stats — heatmap over the last [weeks] weeks + summary numbers
+  Future<ScheduleStats> getStats({int weeks = 17}) async {
+    final json = await _client.get('/schedule/stats', query: {'weeks': weeks});
+    return ScheduleStats.fromJson(json as Map<String, dynamic>);
   }
 
   /// PUT /schedule/{id} — edit a template block (name/description/times)

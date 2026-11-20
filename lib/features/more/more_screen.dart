@@ -14,6 +14,7 @@ import '../journal/journal_screen.dart';
 import '../learning/learning_screen.dart';
 import '../modules/modules_screen.dart';
 import 'language_screen.dart';
+import '../onboarding/onboarding_screen.dart';
 import '../music/music_screen.dart';
 import '../quit/quit_screen.dart';
 import '../recap/recap_screen.dart';
@@ -44,6 +45,11 @@ final _items = <_MoreItem>[
   _MoreItem(label: 'Monthly AI recap', icon: Icons.auto_awesome_outlined, builder: (context) => const RecapScreen(), module: AppModule.recap),
   _MoreItem(label: 'Choose modules', icon: Icons.tune, builder: (context) => const ModulesScreen()),
   _MoreItem(label: 'Language', icon: Icons.language, builder: (context) => const LanguageScreen()),
+  _MoreItem(
+    label: 'How it works',
+    icon: Icons.help_outline,
+    builder: (context) => OnboardingScreen(replay: true, onFinished: () => Navigator.of(context).pop()),
+  ),
   _MoreItem(
     label: 'Send test notification',
     icon: Icons.notifications_active_outlined,
