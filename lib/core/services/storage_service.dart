@@ -1,11 +1,13 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../offline/transport.dart';
+
 /// Enveloppe autour de flutter_secure_storage.
 ///
 /// Toute la persistance locale sensible (token JWT, PIN haché, réglages de
 /// verrouillage) passe par ce service, pour garder un point d'entrée unique
 /// et facilement substituable dans les tests.
-class StorageService {
+class StorageService implements CacheStore {
   StorageService({FlutterSecureStorage? storage})
       : _storage = storage ??
             const FlutterSecureStorage(
@@ -125,6 +127,22 @@ class StorageService {
     if (server != null) await saveServerUrl(server);
     if (languagePref != null) await saveLanguagePreference(languagePref);
     if (languageResolved != null) await saveResolvedLanguage(languageResolved);
+  }
+
+  // --- Offline cache ------------------------------------------------------
+
+  /// Last server answers (today's blocks, week template, dashboard) and the
+  /// queue of changes made offline. Wiped on logout with the rest.
+  @override
+  Future<String?> readCache(String key) => _storage.read(key: 'cache_$key');
+
+  @override
+  Future<void> writeCache(String key, String? value) async {
+    if (value == null) {
+      await _storage.delete(key: 'cache_$key');
+    } else {
+      await _storage.write(key: 'cache_$key', value: value);
+    }
   }
 
   // --- Onboarding ---------------------------------------------------------

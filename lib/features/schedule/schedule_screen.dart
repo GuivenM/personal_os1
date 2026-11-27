@@ -4,6 +4,7 @@ import 'tabs/edit_tab.dart';
 import 'tabs/history_tab.dart';
 import 'tabs/today_tab.dart';
 import 'tabs/week_tab.dart';
+import 'widgets/import_hint.dart';
 import '../../core/i18n/text.dart';
 
 class ScheduleScreen extends StatelessWidget {
@@ -26,13 +27,23 @@ class ScheduleScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            TodayTab(),
-            WeekTab(),
-            HistoryTab(),
-            EditTab(),
-          ],
+        body: Builder(
+          builder: (context) => Column(
+            children: [
+              // `Edit` is the last tab: that is where the Import button lives.
+              ImportHint(onShowMe: () => DefaultTabController.of(context).animateTo(3)),
+              const Expanded(
+                child: TabBarView(
+                  children: [
+                    TodayTab(),
+                    WeekTab(),
+                    HistoryTab(),
+                    EditTab(),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

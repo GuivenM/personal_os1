@@ -7,7 +7,12 @@ class DashboardApi {
   final ApiClient _client;
 
   Future<DashboardResponse> getDashboard() async {
+    return DashboardResponse.fromJson(await getDashboardRaw());
+  }
+
+  /// Raw JSON, kept as is for the offline cache.
+  Future<Map<String, dynamic>> getDashboardRaw() async {
     final json = await _client.get('/dashboard');
-    return DashboardResponse.fromJson(json as Map<String, dynamic>);
+    return Map<String, dynamic>.from(json as Map);
   }
 }

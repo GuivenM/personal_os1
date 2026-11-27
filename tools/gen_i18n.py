@@ -166,8 +166,8 @@ FR = [
 ("One full week of showing up. Keep going.","Une semaine complète de présence. Continue."),
 ("{#0} weeks in a row. The habit is real.","{#0} semaines d'affilée. L'habitude est bien installée."),
 ("Legend mode","Mode légende"),("Keep going","Continue"),
-("🧊 Freeze used this week — it comes back on Monday.","🧊 Freeze utilisé cette semaine — il revient lundi."),
-("🧊 Streak freeze ready — one missed day this week won't break your streak.","🧊 Freeze de série prêt — un jour manqué cette semaine ne cassera pas ta série."),
+("Freeze used this week — it comes back on Monday.","Freeze utilisé cette semaine — il revient lundi."),
+("Streak freeze ready — one missed day this week won't break your streak.","Freeze de série prêt — un jour manqué cette semaine ne cassera pas ta série."),
 # schedule
 ("Planning","Planning"),("Today","Aujourd'hui"),("Week","Semaine"),("Edit","Modifier"),
 ("Tap a block to edit it. Hold and drag the handle to reorder.","Touche un bloc pour le modifier. Maintiens et fais glisser la poignée pour réordonner."),
@@ -224,8 +224,8 @@ FR = [
 # onboarding
 ("Skip","Passer"),("Next","Suivant"),("Review my week","Voir ma semaine"),("How it works","Comment ça marche"),
 ("Your day, in blocks","Ta journée, en blocs"),
-("Your week is a set of time blocks: morning routine, focus time, exercise... We prepared a starter week for you. Make it yours in Planning → Edit.",
- "Ta semaine est un ensemble de blocs horaires : routine du matin, temps de concentration, sport... Nous avons préparé une semaine type pour toi. Adapte-la dans Planning → Modifier."),
+("Your week is a set of time blocks: morning routine, focus time, exercise... We prepared a starter week for you. Make it yours in Planning → Edit, or import a schedule you already have in a spreadsheet.",
+ "Ta semaine est un ensemble de blocs horaires : routine du matin, temps de concentration, sport... Nous avons préparé une semaine type pour toi. Adapte-la dans Planning → Modifier, ou importe un planning que tu as déjà dans un tableur."),
 ("Reminders that find you","Des rappels qui te trouvent"),
 ("You get a notification 5 minutes before each block, even when the app is closed. Tap Done right from the notification.",
  "Tu reçois une notification 5 minutes avant chaque bloc, même quand l'app est fermée. Appuie sur Fait directement depuis la notification."),
@@ -236,6 +236,19 @@ FR = [
 ("Make it yours","Fais-en ton app"),
 ("Pick what you want to use. You can change this anytime in More → Choose modules.",
  "Choisis ce que tu veux utiliser. Tu pourras changer à tout moment dans Plus → Choisir les modules."),
+# offline, sign-up hints, import hint
+("Offline — {#0} change(s) saved on this phone. They sync when you are back online.","Hors ligne — {#0} modification(s) enregistrée(s) sur ce téléphone. Elles seront envoyées dès le retour de la connexion."),
+("Offline — showing your saved data.","Hors ligne — affichage de tes données enregistrées."),
+("{#0} change(s) waiting to sync.","{#0} modification(s) en attente de synchronisation."),
+("Sync now","Synchroniser"),("Saved offline","Enregistré hors ligne"),
+("\"{0}\" will sync when you are back online.","« {0} » sera synchronisé dès que tu seras en ligne."),
+("This server is out of date: update the API to allow sign-ups.","Ce serveur n'est pas à jour : mets l'API à jour pour autoriser les inscriptions."),
+("This server does not offer sign-ups yet (the API needs an update).","Ce serveur ne propose pas encore les inscriptions (l'API doit être mise à jour)."),
+("Sign-ups are by invitation only on this server.","Les inscriptions se font uniquement sur invitation sur ce serveur."),
+("Sign-ups are closed on this server.","Les inscriptions sont fermées sur ce serveur."),
+("Already have your schedule in a spreadsheet?","Tu as déjà ton planning dans un tableur ?"),
+("Import it from Google Sheets, Excel or a CSV: copy the cells, then Edit → Import.","Importe-le depuis Google Sheets, Excel ou un CSV : copie les cellules, puis Modifier → Importer."),
+("Show me","Montre-moi"),("Dismiss","Fermer"),
 ]
 # Generic compositions: identity, but their parts get translated.
 FR_COMPOSE = ["{0} · {1} · {2}","{0} · {1}","{0}, {1}","{0} {#1}","Phase {0} · {1}"]

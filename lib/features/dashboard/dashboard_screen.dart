@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'dart:convert';
+
 import '../../core/api/api_client.dart';
+import '../../core/offline/offline_providers.dart';
 import '../../core/models/app_module.dart';
 import '../../core/models/dashboard_model.dart';
 import '../../core/services/auth_service.dart';
@@ -11,6 +14,7 @@ import '../../core/services/streak_milestones.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/loading_skeleton.dart';
+import '../../shared/widgets/offline_banner.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/streak_celebration.dart';
 import '../../shared/widgets/streak_freeze_note.dart';
@@ -18,9 +22,33 @@ import '../health/providers/health_providers.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/i18n/text.dart';
 
+/// The dashboard, with the last answer kept on the phone: opened offline, it
+/// shows that saved copy (and the offline banner) instead of an error.
 final dashboardProvider = FutureProvider.autoDispose<DashboardResponse>((ref) async {
   final api = ref.watch(dashboardApiProvider);
-  return api.getDashboard();
+  final storage = ref.watch(storageServiceProvider);
+
+  void markOffline(bool offline) => Future.microtask(() {
+        try {
+          ref.read(offlineStatusProvider.notifier).setOffline(offline);
+        } catch (_) {}
+      });
+
+  try {
+    final raw = await api.getDashboardRaw();
+    await storage.writeCache('dashboard', jsonEncode(raw));
+    markOffline(false);
+    return DashboardResponse.fromJson(raw);
+  } on ApiException catch (e) {
+    if (e.isRetryable) {
+      final saved = await storage.readCache('dashboard');
+      if (saved != null) {
+        markOffline(true);
+        return DashboardResponse.fromJson(Map<String, dynamic>.from(jsonDecode(saved) as Map));
+      }
+    }
+    rethrow;
+  }
 });
 
 /// Every 7 days of streak: in-app celebration + notification; every 28:
@@ -125,6 +153,7 @@ class _DashboardBody extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
       children: [
         const SizedBox(height: 4),
+        const OfflineBanner(),
         Text(
           dashboard.greeting.isNotEmpty ? dashboard.greeting : 'Hello.',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),

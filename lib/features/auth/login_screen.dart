@@ -38,6 +38,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// "Create an account" is only offered when the server says `open`.
   String? _registrationMode;
 
+  /// The server answered 404 on /auth/config: its API predates sign-ups.
+  bool _serverOutdated = false;
+
   @override
   void initState() {
     super.initState();
@@ -66,13 +69,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _registrationMode = mode;
+        _serverOutdated = false;
         if (mode != 'open') _signUp = false;
         _serverMessage = silent ? null : 'Connected.';
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      final outdated = e.statusCode == 404;
+      setState(() {
+        _registrationMode = null;
+        _serverOutdated = outdated;
+        _signUp = false;
+        _serverMessage = silent
+            ? null
+            : (outdated ? 'This server is out of date: update the API to allow sign-ups.' : "Can't reach this server.");
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _registrationMode = null;
+        _serverOutdated = false;
         _signUp = false;
         _serverMessage = silent ? null : "Can't reach this server.";
       });
@@ -261,6 +277,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : Text(_signUp ? 'Create account' : 'Log in'),
                   ),
+                  if (_registrationMode == 'invite' || _registrationMode == 'closed' || _serverOutdated) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _serverOutdated
+                          ? 'This server does not offer sign-ups yet (the API needs an update).'
+                          : (_registrationMode == 'invite'
+                              ? 'Sign-ups are by invitation only on this server.'
+                              : 'Sign-ups are closed on this server.'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    ),
+                  ],
                   if (_registrationMode == 'open') ...[
                     const SizedBox(height: 8),
                     TextButton(

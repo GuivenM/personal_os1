@@ -15,6 +15,8 @@ import 'storage_service.dart';
 import 'streak_milestones.dart';
 import '../i18n/i18n.dart';
 import '../i18n/language_provider.dart';
+import '../offline/offline_sync.dart';
+import '../offline/pending_update.dart';
 
 /// Runs when the user taps a notification or one of its action buttons.
 ///
@@ -45,26 +47,27 @@ Future<void> _handleNotificationResponse(NotificationResponse response) async {
   final dayOffset = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
   final blockName = parts.length > 2 ? parts.sublist(2).join('|') : 'block';
 
+  final storage = StorageService();
+  final api = ScheduleApi(ApiClient(storageService: storage));
+  final sync = OfflineSync(api, storage);
+  final update = PendingBlockUpdate(
+    date: _localDate(plusDays: dayOffset),
+    blockId: blockId,
+    status: 'done',
+    queuedAt: DateTime.now().millisecondsSinceEpoch,
+  );
+
   try {
-    final api = ScheduleApi(ApiClient(storageService: StorageService()));
-    final date = _localDate(plusDays: dayOffset);
-
-    var day = await api.getSchedule(date: date);
-    var matches = day.blocks.where((b) => b.blockId == blockId).toList();
-    if (matches.isEmpty) throw StateError('Block not found for $date');
-
-    // Same rule as TodayScheduleNotifier.setStatus: no log_id yet means the
-    // day hasn't been initialized.
-    if (matches.first.logId == null) {
-      await api.initDay(date: date);
-      day = await api.getSchedule(date: date);
-      matches = day.blocks.where((b) => b.blockId == blockId).toList();
-      if (matches.isEmpty || matches.first.logId == null) {
-        throw StateError('Could not initialize $date');
-      }
+    if (!await sync.push(update)) throw StateError('Block not found for ${update.date}');
+  } on ApiException catch (e) {
+    if (e.isRetryable) {
+      // No connection: keep it on the phone, the app sends it as soon as it can.
+      await sync.enqueue(update);
+      await _showSavedOffline(blockName);
+    } else {
+      await _showDoneFailed(blockName);
     }
-
-    await api.updateBlockStatus(logId: matches.first.logId!, status: 'done');
+    return;
   } catch (_) {
     await _showDoneFailed(blockName);
     return;
@@ -73,8 +76,6 @@ Future<void> _handleNotificationResponse(NotificationResponse response) async {
   // The block is validated. Separate try: a failure here (e.g. the history
   // call) must never be reported as "couldn't mark as done".
   try {
-    final api = ScheduleApi(ApiClient(storageService: StorageService()));
-    final storage = StorageService();
     final history = await api.getHistory();
     final milestone = await StreakMilestones.check(history.streak, storage);
     if (milestone != null) {
@@ -125,6 +126,28 @@ String _localDate({int plusDays = 0}) {
 
 /// Tells the user the tap didn't register (offline, expired session...) so
 /// they don't wrongly believe the block was validated.
+/// The tap on Done happened without a connection: tell the user it is safe.
+Future<void> _showSavedOffline(String blockName) async {
+  final plugin = FlutterLocalNotificationsPlugin();
+  await plugin.initialize(
+    const InitializationSettings(android: AndroidInitializationSettings('ic_stat_notification')),
+  );
+  await plugin.show(
+    888887,
+    tr('Saved offline'),
+    tr('"$blockName" will sync when you are back online.'),
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        'block_reminders',
+        tr('Block reminders'),
+        importance: Importance.high,
+        priority: Priority.high,
+        color: const Color(0xFF6C5CE7),
+      ),
+    ),
+  );
+}
+
 Future<void> _showDoneFailed(String blockName) async {
   final plugin = FlutterLocalNotificationsPlugin();
   await plugin.initialize(

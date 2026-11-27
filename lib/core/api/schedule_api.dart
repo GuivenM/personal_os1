@@ -1,22 +1,32 @@
 import '../api/api_client.dart';
 import '../models/schedule_model.dart';
+import '../offline/transport.dart';
 import '../models/stats_model.dart';
 
-class ScheduleApi {
+class ScheduleApi implements ScheduleTransport {
   ScheduleApi(this._client);
 
   final ApiClient _client;
 
   /// GET /schedule (?date=YYYY-MM-DD optional, defaults to today server-side)
   Future<ScheduleDayResponse> getSchedule({String? date}) async {
+    return ScheduleDayResponse.fromJson(await getScheduleRaw(date: date));
+  }
+
+  /// Same call, raw JSON: kept as is for the offline cache.
+  Future<Map<String, dynamic>> getScheduleRaw({String? date}) async {
     final json = await _client.get('/schedule', query: {if (date != null) 'date': date});
-    return ScheduleDayResponse.fromJson(json as Map<String, dynamic>);
+    return Map<String, dynamic>.from(json as Map);
   }
 
   /// GET /schedule/week — the 7-day template
   Future<WeekScheduleResponse> getWeek() async {
+    return WeekScheduleResponse.fromJson(await getWeekRaw());
+  }
+
+  Future<Map<String, dynamic>> getWeekRaw() async {
     final json = await _client.get('/schedule/week');
-    return WeekScheduleResponse.fromJson(json as Map<String, dynamic>);
+    return Map<String, dynamic>.from(json as Map);
   }
 
   /// GET /schedule/history — 30-day history + current streak

@@ -84,7 +84,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     emoji: '🗓️',
                     title: 'Your day, in blocks',
                     body: 'Your week is a set of time blocks: morning routine, focus time, exercise... '
-                        'We prepared a starter week for you. Make it yours in Planning → Edit.',
+                        'We prepared a starter week for you. Make it yours in Planning → Edit, '
+                        'or import a schedule you already have in a spreadsheet.',
                   ),
                   _InfoPage(
                     emoji: '🔔',
@@ -148,7 +149,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
       child: Column(
         children: [
-          const Text('🧩', style: TextStyle(fontSize: 56)),
+          const Icon(Icons.extension_outlined, size: 56, color: AppColors.violet),
           const SizedBox(height: 12),
           const Text(
             'Make it yours',

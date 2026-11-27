@@ -16,6 +16,12 @@ class ApiException implements Exception {
   final int? statusCode;
   final List<String>? details;
 
+  /// No answer from the server at all (offline, timeout, DNS...).
+  bool get isNetworkError => statusCode == null;
+
+  /// Worth trying again later: no connection, or a server-side failure (5xx).
+  bool get isRetryable => statusCode == null || statusCode! >= 500;
+
   @override
   String toString() {
     if (details != null && details!.isNotEmpty) {

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/i18n.dart';
 import '../../core/i18n/text.dart';
 import '../../core/models/app_module.dart';
+import '../../core/offline/offline_providers.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/modules_provider.dart';
 import '../books/books_screen.dart';
@@ -29,10 +32,35 @@ class MainShell extends ConsumerStatefulWidget {
   ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
+class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserver {
   int _index = 0;
+  Timer? _syncTimer;
   bool _tourDone = false;
   late final Future<bool> _tourPending = ref.read(storageServiceProvider).readOnboardingPending();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Changes made offline are sent as soon as there is a connection: when the
+    // app opens, when it comes back to the foreground, and every 30 seconds.
+    final status = ref.read(offlineStatusProvider.notifier);
+    status.refreshPending();
+    status.syncNow();
+    _syncTimer = Timer.periodic(const Duration(seconds: 30), (_) => status.syncNow());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _syncTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.read(offlineStatusProvider.notifier).syncNow();
+  }
 
   Future<void> _finishTour() async {
     await ref.read(storageServiceProvider).saveOnboardingPending(false);

@@ -41,7 +41,6 @@ final _items = <_MoreItem>[
   _MoreItem(label: 'Health', icon: Icons.favorite_outline, builder: (context) => const HealthScreen(), module: AppModule.health),
   _MoreItem(label: 'Quit tracker', icon: Icons.shield_outlined, builder: (context) => const QuitScreen(), module: AppModule.quit),
   _MoreItem(label: 'Spiritual', icon: Icons.self_improvement_outlined, builder: (context) => const SpiritualScreen(), module: AppModule.spiritual),
-  const _MoreItem(label: 'Network', icon: Icons.people_outline),
   _MoreItem(label: 'Monthly AI recap', icon: Icons.auto_awesome_outlined, builder: (context) => const RecapScreen(), module: AppModule.recap),
   _MoreItem(label: 'Choose modules', icon: Icons.tune, builder: (context) => const ModulesScreen()),
   _MoreItem(label: 'Language', icon: Icons.language, builder: (context) => const LanguageScreen()),
