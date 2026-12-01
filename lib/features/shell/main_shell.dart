@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/i18n.dart';
-import '../../core/i18n/text.dart';
 import '../../core/models/app_module.dart';
 import '../../core/offline/offline_providers.dart';
 import '../../core/services/auth_service.dart';

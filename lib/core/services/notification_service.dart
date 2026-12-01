@@ -371,6 +371,40 @@ class NotificationService {
 
   static const int _quitIdBase = 800000;
 
+  /// Outside the block (< 700000) and quit (800000..888887) ranges, so neither
+  /// resync cancels it.
+  static const int _monthlyRecapId = 899001;
+
+  /// On the 1st of every month at 9:00 (the phone's clock): "your recap is
+  /// ready". The OS repeats it, so it fires even if the app is never opened.
+  Future<void> scheduleMonthlyRecap() async {
+    if (!_initialized) await init();
+    final now = tz.TZDateTime.now(tz.local);
+    var first = tz.TZDateTime(tz.local, now.year, now.month, 1, 9);
+    if (!first.isAfter(now)) first = tz.TZDateTime(tz.local, now.year, now.month + 1, 1, 9);
+
+    await _plugin.zonedSchedule(
+      _monthlyRecapId,
+      tr('Your monthly recap is ready'),
+      tr('Look back on your last month.'),
+      first,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'monthly_recap',
+          tr('Monthly recap'),
+          channelDescription: tr("Tells you when last month's recap is ready."),
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          color: const Color(0xFF6C5CE7),
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+    );
+  }
+
   /// Fetches the quit trackers and schedules their milestone notifications.
   /// Errors are swallowed (older API, offline): existing alarms keep firing.
   Future<void> syncQuitReminders(QuitApi api) async {

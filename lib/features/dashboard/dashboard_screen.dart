@@ -21,6 +21,7 @@ import '../../shared/widgets/streak_freeze_note.dart';
 import '../health/providers/health_providers.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/i18n/text.dart';
+import '../recap/recap_banner.dart';
 
 /// The dashboard, with the last answer kept on the phone: opened offline, it
 /// shows that saved copy (and the offline banner) instead of an error.
@@ -81,6 +82,8 @@ class DashboardScreen extends ConsumerWidget {
     ref.listen<AsyncValue<DashboardResponse>>(dashboardProvider, (previous, next) {
       next.whenData((dashboard) {
         ref.read(notificationServiceProvider).syncWeekReminders(ref.read(scheduleApiProvider));
+        // Once a month, on the 1st at 9:00: the recap of the month that just ended.
+        ref.read(notificationServiceProvider).scheduleMonthlyRecap();
         if (ref.read(enabledModulesProvider).contains(AppModule.quit)) {
           ref.read(notificationServiceProvider).syncQuitReminders(ref.read(quitApiProvider));
         } else {
@@ -154,6 +157,7 @@ class _DashboardBody extends ConsumerWidget {
       children: [
         const SizedBox(height: 4),
         const OfflineBanner(),
+        const RecapBanner(),
         Text(
           dashboard.greeting.isNotEmpty ? dashboard.greeting : 'Hello.',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),

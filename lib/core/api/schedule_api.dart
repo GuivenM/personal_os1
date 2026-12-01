@@ -9,6 +9,7 @@ class ScheduleApi implements ScheduleTransport {
   final ApiClient _client;
 
   /// GET /schedule (?date=YYYY-MM-DD optional, defaults to today server-side)
+  @override
   Future<ScheduleDayResponse> getSchedule({String? date}) async {
     return ScheduleDayResponse.fromJson(await getScheduleRaw(date: date));
   }
@@ -119,11 +120,13 @@ class ScheduleApi implements ScheduleTransport {
   /// Response shape isn't guaranteed by the spec, so callers should
   /// reload via [getSchedule] right after calling this to get canonical
   /// log_ids rather than relying on this method's return value.
+  @override
   Future<void> initDay({String? date}) async {
     await _client.post('/blocks', body: {if (date != null) 'date': date});
   }
 
   /// PUT /blocks/{log_id} — body: { status }
+  @override
   Future<void> updateBlockStatus({required int logId, required String status}) async {
     await _client.put('/blocks/$logId', body: {'status': status});
   }

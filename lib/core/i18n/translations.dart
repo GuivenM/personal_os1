@@ -21,8 +21,6 @@ const Map<String, String> kFrExact = {
       'Jours sans l\'habitude que tu veux arrêter',
   'Spiritual': 'Spirituel',
   'Daily practices and reflection': 'Pratiques quotidiennes et réflexion',
-  'Monthly AI recap': 'Bilan mensuel IA',
-  'A written review of your month': 'Un bilan écrit de ton mois',
   'Choose modules': 'Choisir les modules',
   'Modules': 'Modules',
   'Only keep what is useful to you. Dashboard and Planning are always on. Switching a module off hides it; your data is kept.': 'Ne garde que ce qui t\'est utile. Le tableau de bord et le planning sont toujours actifs. Désactiver un module le masque ; tes données sont conservées.',
@@ -442,6 +440,44 @@ const Map<String, String> kFrExact = {
   'It will be removed with its quotes. This cannot be undone.':
       'Il sera supprimé avec ses citations. Action irréversible.',
   'Could not delete this book.': 'Impossible de supprimer ce livre.',
+  'Monthly recap': 'Récap du mois',
+  'Your monthly recap is ready': 'Ton récap du mois est prêt',
+  'Look back on your last month.': 'Reviens sur ton mois écoulé.',
+  'Tells you when last month\'s recap is ready.':
+      'Te prévient quand le récap du mois écoulé est prêt.',
+  'Watch': 'Voir',
+  'No recap yet. Complete a few blocks and come back next month.': 'Pas encore de récap. Termine quelques blocs et reviens le mois prochain.',
+  'Could not load your recaps.': 'Impossible de charger tes récaps.',
+  'This month (preview)': 'Ce mois-ci (aperçu)',
+  'Preparing your recap…': 'Préparation de ton récap…',
+  'Could not load this recap.': 'Impossible de charger ce récap.',
+  'Close': 'Fermer',
+  'Preview — the month is not over yet.':
+      'Aperçu — le mois n\'est pas terminé.',
+  'Your monthly recap': 'Ton récap du mois',
+  'Let\'s look back at your month.': 'Revenons sur ton mois.',
+  'Tap to continue, hold to pause.':
+      'Touche pour continuer, maintiens pour mettre en pause.',
+  'Nothing yet': 'Rien pour l\'instant',
+  'Nothing to show yet. Complete a few blocks and come back.':
+      'Rien à montrer pour l\'instant. Termine quelques blocs et reviens.',
+  'Blocks': 'Blocs',
+  'blocks done': 'blocs terminés',
+  'The same as last month.': 'Autant que le mois dernier.',
+  'days in a row — your best streak this month':
+      'jours d\'affilée — ta meilleure série ce mois-ci',
+  'Your strongest day': 'Ton meilleur jour',
+  'books finished': 'livres terminés',
+  'A slip is part of the road. You kept going.':
+      'Une rechute fait partie du chemin. Tu as continué.',
+  'journal entries': 'entrées de journal',
+  'minutes of learning': 'minutes d\'apprentissage',
+  'minutes of music': 'minutes de musique',
+  'days of practice': 'jours de pratique',
+  'days of health check-ins': 'jours de suivi santé',
+  'A word to finish': 'Un mot pour finir',
+  'Thanks for showing up. See you next month.':
+      'Merci d\'être là. À bientôt, le mois prochain.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
@@ -475,8 +511,16 @@ const List<List<String>> kFrPatterns = [
     '« {0} » sera synchronisé dès que tu seras en ligne.',
   ],
   [
+    'You completed {#0}% of what you planned.',
+    'Tu as réalisé {#0} % de ce que tu avais prévu.',
+  ],
+  [
     '{#0} weeks in a row. The habit is real.',
     '{#0} semaines d\'affilée. L\'habitude est bien installée.',
+  ],
+  [
+    'You completed {#0}% of your {1} blocks.',
+    'Tu as réalisé {#0} % de tes blocs du {1}.',
   ],
   [
     'Too many attempts. Try again in {#0}s.',
@@ -494,6 +538,11 @@ const List<List<String>> kFrPatterns = [
     '{#0} block(s) left · {#1} completed',
     '{#0} bloc(s) restant(s) · {#1} terminé(s)',
   ],
+  [
+    'That is {#0} more than last month.',
+    'C\'est {#0} de plus que le mois dernier.',
+  ],
+  ['You held on through {#0} cravings.', 'Tu as tenu bon face à {#0} envies.'],
   [
     '{#0} blocks left · {#1} completed',
     '{#0} bloc(s) restant(s) · {#1} terminé(s)',
@@ -550,11 +599,14 @@ const List<List<String>> kFrPatterns = [
   ['Next: {#0} days · {#1} to go', 'Prochain : {#0} jours · encore {#1}'],
   ['Could not add this goal: {0}', 'Impossible d\'ajouter cet objectif : {0}'],
   ['Couldn\'t mark "{0}" as done', 'Impossible de marquer « {0} » comme fait'],
+  ['{#0} fewer than last month.', '{#0} de moins que le mois dernier.'],
   ['{0} total · {#1} sessions', '{0} au total · {#1} session(s)'],
+  ['Hardest day: {0} ({#1}%).', 'Jour le plus dur : {0} ({#1} %).'],
   ['{0} total · {#1} session', '{0} au total · {#1} session(s)'],
   ['🏆 {#0} days. Incredible.', '🏆 {#0} jours. Incroyable.'],
   ['Choose a {#0}-digit PIN', 'Choisis un code PIN à {#0} chiffres'],
   ['{0} · no blocks planned', '{0} · aucun bloc prévu'],
+  ['Your {0} recap is ready', 'Ton récap est prêt : {0}'],
   ['{0} total · mostly {1}', '{0} au total · surtout {1}'],
   ['{#0} days. Keep going.', '{#0} jours. Continue.'],
   ['{0} · {#1}/{#2} blocks', '{0} · {#1}/{#2} blocs'],
@@ -565,6 +617,8 @@ const List<List<String>> kFrPatterns = [
   ['Couldn\'t save: {0}', 'Échec de l\'enregistrement : {0}'],
   ['🔥 {#0}-day streak!', '🔥 Série de {#0} jours !'],
   ['Add a goal for {0}', 'Ajouter un objectif pour {0}'],
+  ['Perfect days: {#0}', 'Journées parfaites : {#0}'],
+  ['{#0} blocks done', '{#0} blocs terminés'],
   ['{#0}/{#1} today', '{#0}/{#1} aujourd\'hui'],
   ['{#0} characters', '{#0} caractères'],
   ['New block · {0}', 'Nouveau bloc · {0}'],

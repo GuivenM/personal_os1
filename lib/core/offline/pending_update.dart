@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import '../models/schedule_block_model.dart';
 import '../models/schedule_model.dart';
 
 /// "Mark this block with this status", saved on the phone while offline and
