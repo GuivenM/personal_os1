@@ -417,6 +417,31 @@ const Map<String, String> kFrExact = {
   'Import it from Google Sheets, Excel or a CSV: copy the cells, then Edit → Import.': 'Importe-le depuis Google Sheets, Excel ou un CSV : copie les cellules, puis Modifier → Importer.',
   'Show me': 'Montre-moi',
   'Dismiss': 'Fermer',
+  'Unsorted': 'Sans catégorie',
+  'Organize': 'Organiser',
+  'Organize your books': 'Organiser tes livres',
+  'Group your books your way: phases, shelves, levels...':
+      'Regroupe tes livres à ta façon : phases, étagères, niveaux...',
+  'Create groups': 'Créer des groupes',
+  'Group': 'Groupe',
+  'None': 'Aucun',
+  'Group name (e.g. Phase, Shelf, Level)':
+      'Nom des groupes (ex. Phase, Étagère, Niveau)',
+  'Leave empty to show only the names.':
+      'Laisse vide pour n\'afficher que les noms.',
+  'No groups yet. Add the first one below.':
+      'Aucun groupe pour l\'instant. Ajoute le premier ci-dessous.',
+  'New group': 'Nouveau groupe',
+  'Rename group': 'Renommer le groupe',
+  'Add a group': 'Ajouter un groupe',
+  'Books in a deleted group become Unsorted.':
+      'Les livres d\'un groupe supprimé passent dans « Sans catégorie ».',
+  'Move to…': 'Déplacer vers…',
+  'Delete book': 'Supprimer le livre',
+  'Delete this book?': 'Supprimer ce livre ?',
+  'It will be removed with its quotes. This cannot be undone.':
+      'Il sera supprimé avec ses citations. Action irréversible.',
+  'Could not delete this book.': 'Impossible de supprimer ce livre.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
@@ -509,6 +534,10 @@ const List<List<String>> kFrPatterns = [
   [
     'Wrong PIN. Try again in {#0}s.',
     'Code PIN incorrect. Réessaie dans {#0} s.',
+  ],
+  [
+    'Could not save the groups: {0}',
+    'Impossible d\'enregistrer les groupes : {0}',
   ],
   [
     'Could not add this quote: {0}',

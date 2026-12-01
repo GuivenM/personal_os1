@@ -1,5 +1,6 @@
 import '../api/api_client.dart';
 import '../models/book_model.dart';
+import '../models/book_phases_model.dart';
 
 class BooksApi {
   BooksApi(this._client);
@@ -27,6 +28,18 @@ class BooksApi {
       'status': status,
     });
     return Book.fromJson(json as Map<String, dynamic>);
+  }
+
+  /// The user's own groups (phases, shelves...) and the word used for them.
+  Future<BookPhases> getPhases() async {
+    final json = await _client.get('/books/phases');
+    return BookPhases.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
+  /// Saves the whole list. A group sent without `key` is new.
+  Future<BookPhases> savePhases({required String label, required List<Map<String, dynamic>> phases}) async {
+    final json = await _client.put('/books/phases', body: {'label': label, 'phases': phases});
+    return BookPhases.fromJson(Map<String, dynamic>.from(json as Map));
   }
 
   Future<BookDetail> getBook(int id) async {

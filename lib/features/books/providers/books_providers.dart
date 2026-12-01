@@ -1,10 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/book_model.dart';
+import '../../../core/models/book_phases_model.dart';
 import '../../../core/services/auth_service.dart';
 
 /// 'all' | one of [bookStatuses]
 final bookFilterProvider = StateProvider.autoDispose<String>((ref) => 'all');
+
+/// How the user groups their books (names and order).
+final bookPhasesProvider = FutureProvider.autoDispose<BookPhases>((ref) async {
+  return ref.watch(booksApiProvider).getPhases();
+});
 
 final booksListProvider = FutureProvider.autoDispose<List<Book>>((ref) async {
   final api = ref.watch(booksApiProvider);
@@ -41,6 +47,15 @@ class BookDetailNotifier extends StateNotifier<AsyncValue<BookDetail>> {
     _ref.invalidate(booksListProvider);
 
     return status == 'done' && !wasDone;
+  }
+
+  /// Moves the book to another group (key 0 = unsorted).
+  Future<void> setPhase(int key) async {
+    final current = state.value;
+    if (current == null) return;
+    await _ref.read(booksApiProvider).updateBook(bookId, {'phase': key});
+    state = AsyncValue.data(current.copyWith(phase: key));
+    _ref.invalidate(booksListProvider);
   }
 
   Future<void> addQuote(String content, String? source) async {

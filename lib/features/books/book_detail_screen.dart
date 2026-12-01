@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/models/book_model.dart';
+import '../../core/models/book_phases_model.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'providers/books_providers.dart';
@@ -38,12 +40,91 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
     super.dispose();
   }
 
+  /// Move the book to another group (or to "Unsorted").
+  Future<void> _moveBook(BookDetail book) async {
+    final phases = ref.read(bookPhasesProvider).value ?? BookPhases.fallback();
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Text('Move to…', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+            for (final p in phases.phases)
+              ListTile(
+                title: Text(phases.heading(p.key)),
+                trailing: book.phase == p.key ? const Icon(Icons.check, color: AppColors.teal) : null,
+                onTap: () => Navigator.pop(ctx, p.key),
+              ),
+            ListTile(
+              title: Text(phases.heading(BookPhases.unsortedKey)),
+              trailing: phases.contains(book.phase) ? null : const Icon(Icons.check, color: AppColors.teal),
+              onTap: () => Navigator.pop(ctx, BookPhases.unsortedKey),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == book.phase) return;
+    try {
+      await ref.read(bookDetailProvider(widget.bookId).notifier).setPhase(picked);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : '$e')));
+    }
+  }
+
+  Future<void> _deleteBook() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this book?'),
+        content: const Text('It will be removed with its quotes. This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete', style: TextStyle(color: AppColors.rouge)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(booksApiProvider).deleteBook(widget.bookId);
+      ref.invalidate(booksListProvider);
+      if (mounted) Navigator.of(context).pop();
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not delete this book.'))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final detailAsync = ref.watch(bookDetailProvider(widget.bookId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book')),
+      appBar: AppBar(
+        title: const Text('Book'),
+        actions: [
+          if (detailAsync.value != null)
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'move') _moveBook(detailAsync.value!);
+                if (value == 'delete') _deleteBook();
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'move', child: Text('Move to…')),
+                PopupMenuItem(value: 'delete', child: Text('Delete book')),
+              ],
+            ),
+        ],
+      ),
       body: Stack(
         alignment: Alignment.topCenter,
         children: [
@@ -144,7 +225,7 @@ class _BookDetailBodyState extends ConsumerState<_BookDetailBody> with SingleTic
               Text(book.author, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
               const SizedBox(height: 6),
               Text(
-                'Phase ${book.phase} · ${bookPhaseNames[book.phase] ?? ''}',
+                (ref.watch(bookPhasesProvider).value ?? BookPhases.fallback()).heading(book.phase),
                 style: const TextStyle(fontSize: 12, color: AppColors.teal, fontWeight: FontWeight.w600),
               ),
             ],

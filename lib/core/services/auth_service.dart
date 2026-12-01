@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
@@ -126,8 +128,10 @@ class AuthService extends StateNotifier<AuthState> {
   final StorageService _storage;
   final ApiClient _apiClient;
 
-  /// Checks for a stored token on app start and validates it against
-  /// `GET /auth/me`. Falls back to the unauthenticated state on any error.
+  /// Checks for a stored token on app start. Signing in happens ONCE: the
+  /// session is only dropped when the server says the token is really invalid
+  /// (401). No connection, a slow or failing server never signs you out: the
+  /// app opens on the last saved user, like a messaging app.
   Future<void> restoreSession() async {
     final token = await _storage.readToken();
     if (token == null) {
@@ -141,11 +145,17 @@ class AuthService extends StateNotifier<AuthState> {
     }
     try {
       final user = await _authApi.me();
+      await _rememberUser(user);
       state = AuthState(status: AuthStatus.authenticated, user: user);
       _syncTimezone();
+      _renewToken();
+    } on ApiException catch (e) {
+      // 401: the token is really invalid. ApiClient already cleared it and
+      // called _forceLogout, so the sign-in screen is showing.
+      if (e.statusCode == 401) return;
+      state = AuthState(status: AuthStatus.authenticated, user: await _cachedUser());
     } catch (_) {
-      await _storage.deleteToken();
-      state = const AuthState(status: AuthStatus.unauthenticated);
+      state = AuthState(status: AuthStatus.authenticated, user: await _cachedUser());
     }
   }
 
@@ -155,6 +165,7 @@ class AuthService extends StateNotifier<AuthState> {
     try {
       final result = await _authApi.refresh();
       await _storage.saveToken(result.token);
+      await _rememberUser(result.user);
       state = AuthState(status: AuthStatus.authenticated, user: result.user);
       _syncTimezone();
     } on ApiException catch (e) {
@@ -163,9 +174,34 @@ class AuthService extends StateNotifier<AuthState> {
       if (e.statusCode == 401) return;
       // Any other error (e.g. offline): the PIN was right, let the user in;
       // a later 401 will still sign them out.
-      state = const AuthState(status: AuthStatus.authenticated);
+      state = AuthState(status: AuthStatus.authenticated, user: await _cachedUser());
     } catch (_) {
-      state = const AuthState(status: AuthStatus.authenticated);
+      state = AuthState(status: AuthStatus.authenticated, user: await _cachedUser());
+    }
+  }
+
+  /// Quietly swaps the token for a new one (valid for another full term), so
+  /// anyone who opens the app now and then is never asked to sign in again.
+  Future<void> _renewToken() async {
+    try {
+      final result = await _authApi.refresh();
+      await _storage.saveToken(result.token);
+    } catch (_) {}
+  }
+
+  static const _userCacheKey = 'user';
+
+  /// Keeps the signed-in user on the phone (modules included), so the app can
+  /// open offline exactly as it was.
+  Future<void> _rememberUser(User user) => _storage.writeCache(_userCacheKey, jsonEncode(user.toJson()));
+
+  Future<User?> _cachedUser() async {
+    try {
+      final raw = await _storage.readCache(_userCacheKey);
+      if (raw == null) return null;
+      return User.fromJson(Map<String, dynamic>.from(jsonDecode(raw) as Map));
+    } catch (_) {
+      return null;
     }
   }
 
@@ -182,6 +218,7 @@ class AuthService extends StateNotifier<AuthState> {
       final result = await _authApi.login(username: username, password: password);
       await _storage.saveToken(result.token);
       await _storage.saveUsername(result.user.username);
+      await _rememberUser(result.user);
       state = AuthState(status: AuthStatus.authenticated, user: result.user);
       _syncTimezone();
     } catch (e) {
@@ -202,6 +239,7 @@ class AuthService extends StateNotifier<AuthState> {
       await _storage.saveToken(result.token);
       await _storage.saveUsername(result.user.username);
       await _storage.saveOnboardingPending(true); // welcome screens for new accounts
+      await _rememberUser(result.user);
       state = AuthState(status: AuthStatus.authenticated, user: result.user);
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
@@ -225,7 +263,11 @@ class AuthService extends StateNotifier<AuthState> {
     final ids = AppModule.values.where(modules.contains).map((m) => m.id).toList();
     await _authApi.setModules(ids);
     final user = state.user;
-    if (user != null) state = state.copyWith(user: user.copyWith(modules: ids));
+    if (user != null) {
+      final updated = user.copyWith(modules: ids);
+      await _rememberUser(updated);
+      state = state.copyWith(user: updated);
+    }
   }
 
   /// Best-effort: keeps the server's idea of "today" aligned with the device.

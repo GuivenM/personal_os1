@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/models/book_model.dart';
+import '../../core/models/book_phases_model.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import 'book_detail_screen.dart';
+import 'book_phases_screen.dart';
 import 'providers/books_providers.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/i18n/text.dart';
@@ -25,10 +27,20 @@ class BooksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final booksAsync = ref.watch(booksListProvider);
+    final phasesAsync = ref.watch(bookPhasesProvider);
     final filter = ref.watch(bookFilterProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Books')),
+      appBar: AppBar(
+        title: const Text('Books'),
+        actions: [
+          IconButton(
+            tooltip: tr('Organize'),
+            icon: const Icon(Icons.tune_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const BookPhasesScreen())),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openAddBookSheet(context, ref),
         child: const Icon(Icons.add),
@@ -54,7 +66,12 @@ class BooksScreen extends ConsumerWidget {
               ),
             ],
           ),
-          data: (books) => _BooksBody(books: books, filter: filter),
+          data: (books) => phasesAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.violet)),
+            // Offline or an older server: the original phases, as before.
+            error: (_, __) => _BooksBody(books: books, filter: filter, phases: BookPhases.fallback()),
+            data: (phases) => _BooksBody(books: books, filter: filter, phases: phases),
+          ),
         ),
       ),
     );
@@ -72,10 +89,11 @@ class BooksScreen extends ConsumerWidget {
 }
 
 class _BooksBody extends ConsumerWidget {
-  const _BooksBody({required this.books, required this.filter});
+  const _BooksBody({required this.books, required this.filter, required this.phases});
 
   final List<Book> books;
   final String filter;
+  final BookPhases phases;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,7 +102,8 @@ class _BooksBody extends ConsumerWidget {
 
     final filtered = filter == 'all' ? books : books.where((b) => b.status == filter).toList();
 
-    final phases = bookPhaseNames.keys.toList()..sort();
+    // The user's groups in their order, then whatever belongs to none of them.
+    final hasUnsorted = books.any((b) => !phases.contains(b.phase));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 90),
@@ -93,6 +112,25 @@ class _BooksBody extends ConsumerWidget {
           '$doneCount done · $readingCount reading · ${books.length} total',
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
+        if (phases.phases.isEmpty) ...[
+          const SizedBox(height: 12),
+          GlassCard(
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const BookPhasesScreen())),
+            child: Row(
+              children: [
+                const Icon(Icons.tune_outlined, color: AppColors.violet),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Group your books your way: phases, shelves, levels...',
+                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  ),
+                ),
+                const Text('Create groups', style: TextStyle(fontSize: 12, color: AppColors.violet, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         SizedBox(
           height: 36,
@@ -122,12 +160,19 @@ class _BooksBody extends ConsumerWidget {
             child: Center(child: Text('No books here yet.', style: TextStyle(color: AppColors.textMuted))),
           )
         else
-          for (final phase in phases) ...[
-            _PhaseSection(
-              phase: phase,
-              allBooksInPhase: books.where((b) => b.phase == phase).toList(),
-              filteredBooksInPhase: filtered.where((b) => b.phase == phase).toList(),
-            ),
+          ...[
+            for (final phase in phases.phases)
+              _PhaseSection(
+                heading: phases.heading(phase.key),
+                allBooksInPhase: books.where((b) => b.phase == phase.key).toList(),
+                filteredBooksInPhase: filtered.where((b) => b.phase == phase.key).toList(),
+              ),
+            if (hasUnsorted)
+              _PhaseSection(
+                heading: phases.heading(BookPhases.unsortedKey),
+                allBooksInPhase: books.where((b) => !phases.contains(b.phase)).toList(),
+                filteredBooksInPhase: filtered.where((b) => !phases.contains(b.phase)).toList(),
+              ),
           ],
       ],
     );
@@ -136,12 +181,12 @@ class _BooksBody extends ConsumerWidget {
 
 class _PhaseSection extends StatelessWidget {
   const _PhaseSection({
-    required this.phase,
+    required this.heading,
     required this.allBooksInPhase,
     required this.filteredBooksInPhase,
   });
 
-  final int phase;
+  final String heading;
   final List<Book> allBooksInPhase;
   final List<Book> filteredBooksInPhase;
 
@@ -164,7 +209,7 @@ class _PhaseSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Phase $phase · ${bookPhaseNames[phase]}',
+                  heading,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -261,7 +306,7 @@ class _AddBookSheet extends ConsumerStatefulWidget {
 class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
   final _titleController = TextEditingController();
   final _authorController = TextEditingController();
-  int _phase = 1;
+  int? _chosenPhase; // null = the first group (or none)
   String _status = 'to_read';
   bool _isSaving = false;
   String? _error;
@@ -286,7 +331,7 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
       await ref.read(booksApiProvider).createBook(
             title: _titleController.text.trim(),
             author: _authorController.text.trim(),
-            phase: _phase,
+            phase: _effectivePhase(ref.read(bookPhasesProvider).value ?? BookPhases.fallback()),
             status: _status,
           );
       ref.invalidate(booksListProvider);
@@ -300,8 +345,14 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
     }
   }
 
+  int _effectivePhase(BookPhases phases) =>
+      _chosenPhase ?? (phases.phases.isEmpty ? BookPhases.unsortedKey : phases.phases.first.key);
+
   @override
   Widget build(BuildContext context) {
+    final phases = ref.watch(bookPhasesProvider).value ?? BookPhases.fallback();
+    final selectedPhase = _effectivePhase(phases);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
@@ -315,21 +366,21 @@ class _AddBookSheetState extends ConsumerState<_AddBookSheet> {
             const SizedBox(height: 14),
             TextField(controller: _authorController, decoration: InputDecoration(labelText: tr('Author'))),
             const SizedBox(height: 16),
-            const Text('Phase', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            Text(phases.label.isEmpty ? 'Group' : phases.label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final phase in bookPhaseNames.keys)
+                for (final phase in [...phases.phases, const BookPhase(key: BookPhases.unsortedKey, name: 'None')])
                   ChoiceChip(
-                    label: Text('$phase'),
-                    selected: _phase == phase,
-                    onSelected: (_) => setState(() => _phase = phase),
+                    label: Text(phase.name),
+                    selected: selectedPhase == phase.key,
+                    onSelected: (_) => setState(() => _chosenPhase = phase.key),
                     selectedColor: AppColors.violet,
                     backgroundColor: AppColors.surfaceGlass,
-                    labelStyle: TextStyle(color: _phase == phase ? Colors.white : AppColors.textSecondary),
-                    side: BorderSide(color: _phase == phase ? AppColors.violet : AppColors.borderGlass),
+                    labelStyle: TextStyle(color: selectedPhase == phase.key ? Colors.white : AppColors.textSecondary),
+                    side: BorderSide(color: selectedPhase == phase.key ? AppColors.violet : AppColors.borderGlass),
                   ),
               ],
             ),

@@ -18,6 +18,8 @@ void main() {
       expect(I18n.translate('Last 17 weeks'), '17 dernières semaines');
       expect(I18n.translate('2 change(s) waiting to sync.'), '2 modification(s) en attente de synchronisation.');
       expect(I18n.translate('Sync now'), 'Synchroniser');
+      expect(I18n.translate('Unsorted'), 'Sans catégorie');
+      expect(I18n.translate('Phase 3 · Building yourself'), 'Phase 3 · Se construire');
       expect(I18n.translate('Mon 16 Nov · 4/6 blocks'), 'Mon 16 Nov · 4/6 blocs');
       expect(I18n.translate('Ready: 12 block(s) will be created (Mon 3, Tue 2).'),
           'Prêt : 12 bloc(s) seront créés (Lun 3, Mar 2).');

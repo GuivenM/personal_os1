@@ -27,6 +27,14 @@ class User {
     );
   }
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'username': username,
+        if (createdAt != null) 'created_at': createdAt,
+        if (visionText != null) 'vision_text': visionText,
+        if (modules != null) 'modules': modules,
+      };
+
   User copyWith({List<String>? modules}) {
     return User(
       id: id,

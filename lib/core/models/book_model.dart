@@ -3,7 +3,8 @@ import '../utils/json_parsing.dart';
 /// Possible book statuses.
 const bookStatuses = ['to_read', 'reading', 'done', 'paused', 'abandoned'];
 
-/// Phases 1→7, in order.
+/// The seven original phases (accounts created before groups became customisable).
+/// Only a fallback: the real list comes from GET /books/phases.
 const bookPhaseNames = {
   1: 'Getting unstuck',
   2: 'Understanding people',
@@ -62,7 +63,7 @@ class Book {
       id: asInt(json['id']),
       title: json['title'] as String? ?? '',
       author: json['author'] as String? ?? '',
-      phase: asInt(json['phase'], 1),
+      phase: asInt(json['phase'], 0),
       status: json['status'] as String? ?? 'to_read',
       rating: asIntOrNull(json['rating']),
       startDate: json['start_date'] as String?,
@@ -133,7 +134,7 @@ class BookDetail {
       id: asInt(json['id']),
       title: json['title'] as String? ?? '',
       author: json['author'] as String? ?? '',
-      phase: asInt(json['phase'], 1),
+      phase: asInt(json['phase'], 0),
       status: json['status'] as String? ?? 'to_read',
       rating: asIntOrNull(json['rating']),
       summary: json['summary'] as String?,
@@ -144,12 +145,12 @@ class BookDetail {
     );
   }
 
-  BookDetail copyWith({String? status, List<BookQuote>? quotes}) {
+  BookDetail copyWith({String? status, List<BookQuote>? quotes, int? phase}) {
     return BookDetail(
       id: id,
       title: title,
       author: author,
-      phase: phase,
+      phase: phase ?? this.phase,
       status: status ?? this.status,
       rating: rating,
       summary: summary,
