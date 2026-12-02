@@ -163,7 +163,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             style: TextStyle(color: AppColors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 12),
-          for (final m in AppModule.values)
+          for (final m in AppModule.catalog)
             CheckboxListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,

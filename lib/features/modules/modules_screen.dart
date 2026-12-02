@@ -56,7 +56,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
               style: TextStyle(color: AppColors.textSecondary, height: 1.4),
             ),
           ),
-          for (final module in AppModule.values)
+          for (final module in AppModule.catalog)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Container(

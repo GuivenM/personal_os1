@@ -28,7 +28,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /// Modules ticked in the sign-up picker (changeable later in More → Choose modules).
   final Set<AppModule> _chosenModules = {
-    for (final m in AppModule.values)
+    for (final m in AppModule.catalog)
       if (m.onByDefaultAtSignup) m,
   };
   String? _errorText;
@@ -239,11 +239,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                         ),
                         subtitle: Text(
-                          '${_chosenModules.length} of ${AppModule.values.length} optional modules · change anytime',
+                          '${_chosenModules.length} of ${AppModule.catalog.length} optional modules · change anytime',
                           style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                         ),
                         children: [
-                          for (final m in AppModule.values)
+                          for (final m in AppModule.catalog)
                             CheckboxListTile(
                               dense: true,
                               contentPadding: EdgeInsets.zero,

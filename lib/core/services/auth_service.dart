@@ -260,7 +260,7 @@ class AuthService extends StateNotifier<AuthState> {
   /// Saves which optional modules the user wants and updates the app at once.
   /// Throws if the server refuses, so the caller can undo its switch.
   Future<void> setModules(Set<AppModule> modules) async {
-    final ids = AppModule.values.where(modules.contains).map((m) => m.id).toList();
+    final ids = AppModule.catalog.where(modules.contains).map((m) => m.id).toList();
     await _authApi.setModules(ids);
     final user = state.user;
     if (user != null) {
