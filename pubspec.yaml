@@ -40,9 +40,6 @@ dependencies:
   local_auth: ^2.3.0
   crypto: ^3.0.3
 
-  # Partage de la citation du jour
-  share_plus: ^9.0.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

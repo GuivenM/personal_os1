@@ -9,6 +9,7 @@ import '../api/dashboard_api.dart';
 import '../api/health_api.dart';
 import '../api/journal_api.dart';
 import '../api/learning_api.dart';
+import '../api/liked_quotes_api.dart';
 import '../api/music_api.dart';
 import '../api/quit_api.dart';
 import '../api/recap_api.dart';
@@ -80,6 +81,10 @@ final recapApiProvider = Provider<RecapApi>((ref) {
   return RecapApi(ref.watch(apiClientProvider));
 });
 
+final likedQuotesApiProvider = Provider<LikedQuotesApi>((ref) {
+  return LikedQuotesApi(ref.watch(apiClientProvider));
+});
+
 /// --- Auth state -------------------------------------------------------
 
 /// `locked` = a session token exists and a PIN is set: the user only has to
@@ -138,6 +143,7 @@ class AuthService extends StateNotifier<AuthState> {
       state = const AuthState(status: AuthStatus.unauthenticated);
       return;
     }
+    await _storage.markAccountSeen(); // accounts from before this flag existed
     // A PIN is set: don't open the app yet, ask for the PIN / fingerprint.
     if ((await _storage.readPinHash()) != null) {
       state = const AuthState(status: AuthStatus.locked);
@@ -227,14 +233,16 @@ class AuthService extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> register({required String username, required String password, Set<AppModule>? modules}) async {
+  /// Modules are NOT asked here any more: they are picked right after sign-up,
+  /// on the welcome screens (everything stays on until the user picks).
+  Future<void> register({required String email, required String username, required String password}) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final result = await _authApi.register(
+        email: email,
         username: username,
         password: password,
         timezone: await deviceTimezone(),
-        modules: modules?.map((m) => m.id).toList(),
       );
       await _storage.saveToken(result.token);
       await _storage.saveUsername(result.user.username);

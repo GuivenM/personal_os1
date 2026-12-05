@@ -5,6 +5,12 @@ void main() {
   group('French', () {
     setUp(() => I18n.configureResolved('fr'));
 
+    test('sign-up and module picker texts', () {
+      expect(I18n.translate('Decide later'), 'Décider plus tard');
+      expect(I18n.translate('3 picked'), '3 choisi(s)');
+      expect(I18n.translate('Enter a valid email address'), 'Saisis une adresse email valide');
+    });
+
     test('exact texts', () {
       expect(I18n.translate('Save'), 'Enregistrer');
       expect(I18n.translate('Dashboard'), 'Tableau de bord');

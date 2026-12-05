@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 
 import 'dart:convert';
 
@@ -23,10 +22,12 @@ import '../health/providers/health_providers.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/i18n/text.dart';
 import '../recap/recap_banner.dart';
+import '../../core/services/share_service.dart';
 
 /// The dashboard, with the last answer kept on the phone: opened offline, it
 /// shows that saved copy (and the offline banner) instead of an error.
-final dashboardProvider = FutureProvider.autoDispose<DashboardResponse>((ref) async {
+final dashboardProvider =
+    FutureProvider.autoDispose<DashboardResponse>((ref) async {
   final api = ref.watch(dashboardApiProvider);
   final storage = ref.watch(storageServiceProvider);
 
@@ -46,7 +47,8 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardResponse>((ref) as
       final saved = await storage.readCache('dashboard');
       if (saved != null) {
         markOffline(true);
-        return DashboardResponse.fromJson(Map<String, dynamic>.from(jsonDecode(saved) as Map));
+        return DashboardResponse.fromJson(
+            Map<String, dynamic>.from(jsonDecode(saved) as Map));
       }
     }
     rethrow;
@@ -56,13 +58,15 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardResponse>((ref) as
 /// Every 7 days of streak: in-app celebration + notification; every 28:
 /// the big version. Also shows a milestone that was reached while the app
 /// was closed (the notification already fired then, so no second one).
-Future<void> _celebrateStreak(BuildContext context, WidgetRef ref, int streak) async {
+Future<void> _celebrateStreak(
+    BuildContext context, WidgetRef ref, int streak) async {
   final storage = ref.read(storageServiceProvider);
   final notifications = ref.read(notificationServiceProvider);
 
   final pending = await storage.takePendingCelebration();
   final fresh = await StreakMilestones.check(streak, storage);
-  final milestone = fresh ?? (pending == null ? null : StreakMilestone(pending));
+  final milestone =
+      fresh ?? (pending == null ? null : StreakMilestone(pending));
   if (milestone == null) return;
 
   if (fresh != null) await notifications.showStreakCongrats(fresh);
@@ -80,13 +84,18 @@ class DashboardScreen extends ConsumerWidget {
     // Re-register the weekly recurring reminders every time fresh dashboard
     // data comes in (app launch, pull-to-refresh). They keep firing without
     // the app being opened; this just keeps them in sync with the template.
-    ref.listen<AsyncValue<DashboardResponse>>(dashboardProvider, (previous, next) {
+    ref.listen<AsyncValue<DashboardResponse>>(dashboardProvider,
+        (previous, next) {
       next.whenData((dashboard) {
-        ref.read(notificationServiceProvider).syncWeekReminders(ref.read(scheduleApiProvider));
+        ref
+            .read(notificationServiceProvider)
+            .syncWeekReminders(ref.read(scheduleApiProvider));
         // Once a month, on the 1st at 9:00: the recap of the month that just ended.
         ref.read(notificationServiceProvider).scheduleMonthlyRecap();
         if (ref.read(enabledModulesProvider).contains(AppModule.quit)) {
-          ref.read(notificationServiceProvider).syncQuitReminders(ref.read(quitApiProvider));
+          ref
+              .read(notificationServiceProvider)
+              .syncQuitReminders(ref.read(quitApiProvider));
         } else {
           // Module switched off: drop any milestone notification still pending.
           ref.read(notificationServiceProvider).scheduleQuitMilestones([]);
@@ -111,7 +120,9 @@ class DashboardScreen extends ConsumerWidget {
         child: dashboardAsync.when(
           loading: () => const DashboardLoadingSkeleton(),
           error: (error, _) => _DashboardError(
-            message: error is ApiException ? error.message : 'Could not load your dashboard.',
+            message: error is ApiException
+                ? error.message
+                : 'Could not load your dashboard.',
             onRetry: () => ref.invalidate(dashboardProvider),
           ),
           data: (dashboard) => _DashboardBody(dashboard: dashboard),
@@ -135,7 +146,9 @@ class _DashboardError extends StatelessWidget {
         const SizedBox(height: 120),
         const Icon(Icons.cloud_off, size: 48, color: AppColors.textMuted),
         const SizedBox(height: 24),
-        Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+        Text(message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary)),
         const SizedBox(height: 20),
         ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
       ],
@@ -161,7 +174,10 @@ class _DashboardBody extends ConsumerWidget {
         const RecapBanner(),
         Text(
           dashboard.greeting.isNotEmpty ? dashboard.greeting : 'Hello.',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context)
+              .textTheme
+              .headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
@@ -169,8 +185,8 @@ class _DashboardBody extends ConsumerWidget {
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
         const SizedBox(height: 20),
-
-        if (modules.contains(AppModule.vision) && dashboard.vision.isNotEmpty) ...[
+        if (modules.contains(AppModule.vision) &&
+            dashboard.vision.isNotEmpty) ...[
           GlassCard(
             child: Text(
               dashboard.vision,
@@ -183,17 +199,26 @@ class _DashboardBody extends ConsumerWidget {
           ),
           const SizedBox(height: 22),
         ],
-
         Row(
           children: [
-            Expanded(child: _StatPill(icon: '🔥', label: 'Streak', value: '${dashboard.streak}')),
+            Expanded(
+                child: _StatPill(
+                    icon: '🔥', label: 'Streak', value: '${dashboard.streak}')),
             if (dashboard.projectsCount > 0) ...[
               const SizedBox(width: 10),
-              Expanded(child: _StatPill(icon: '📁', label: 'Projects', value: '${dashboard.projectsCount}')),
+              Expanded(
+                  child: _StatPill(
+                      icon: '📁',
+                      label: 'Projects',
+                      value: '${dashboard.projectsCount}')),
             ],
             if (modules.contains(AppModule.books)) ...[
               const SizedBox(width: 10),
-              Expanded(child: _StatPill(icon: '📚', label: 'Books', value: '${dashboard.booksCount}')),
+              Expanded(
+                  child: _StatPill(
+                      icon: '📚',
+                      label: 'Books',
+                      value: '${dashboard.booksCount}')),
             ],
           ],
         ),
@@ -202,17 +227,14 @@ class _DashboardBody extends ConsumerWidget {
           StreakFreezeNote(freeze: dashboard.freeze, streak: dashboard.streak),
         ],
         const SizedBox(height: 22),
-
         if (dashboard.activeBlock != null) ...[
           _ActiveBlockCard(block: dashboard.activeBlock!),
           const SizedBox(height: 22),
         ],
-
         _SectionTitle('Today\'s blocks'),
         const SizedBox(height: 10),
         _BlocksTimeline(blocks: dashboard.blocks),
         const SizedBox(height: 22),
-
         if (dashboard.projects.isNotEmpty) ...[
           _SectionTitle('Projects'),
           const SizedBox(height: 10),
@@ -220,7 +242,11 @@ class _DashboardBody extends ConsumerWidget {
             child: Column(
               children: [
                 for (var i = 0; i < dashboard.projects.length; i++) ...[
-                  if (i > 0) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Divider(height: 1, color: AppColors.borderGlass)),
+                  if (i > 0)
+                    const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child:
+                            Divider(height: 1, color: AppColors.borderGlass)),
                   _ProjectRow(project: dashboard.projects[i]),
                 ],
               ],
@@ -228,23 +254,36 @@ class _DashboardBody extends ConsumerWidget {
           ),
           const SizedBox(height: 22),
         ],
-
         if (modules.contains(AppModule.health)) ...[
           _SectionTitle('Health'),
           const SizedBox(height: 10),
           GlassCard(
             child: Row(
               children: [
-                Expanded(child: _HealthChip(label: 'Sleep', field: 'sleep', ok: dashboard.health.sleepOk, icon: Icons.bedtime_outlined)),
+                Expanded(
+                    child: _HealthChip(
+                        label: 'Sleep',
+                        field: 'sleep',
+                        ok: dashboard.health.sleepOk,
+                        icon: Icons.bedtime_outlined)),
                 const SizedBox(width: 10),
-                Expanded(child: _HealthChip(label: 'Exercise', field: 'exercise', ok: dashboard.health.exerciseOk, icon: Icons.fitness_center)),
+                Expanded(
+                    child: _HealthChip(
+                        label: 'Exercise',
+                        field: 'exercise',
+                        ok: dashboard.health.exerciseOk,
+                        icon: Icons.fitness_center)),
                 const SizedBox(width: 10),
-                Expanded(child: _HealthChip(label: 'Food', field: 'food', ok: dashboard.health.foodOk, icon: Icons.restaurant_outlined)),
+                Expanded(
+                    child: _HealthChip(
+                        label: 'Food',
+                        field: 'food',
+                        ok: dashboard.health.foodOk,
+                        icon: Icons.restaurant_outlined)),
               ],
             ),
           ),
         ],
-
         if (dashboard.quote != null && dashboard.quote!.text.isNotEmpty) ...[
           const SizedBox(height: 22),
           _QuoteCard(quote: dashboard.quote!),
@@ -254,7 +293,8 @@ class _DashboardBody extends ConsumerWidget {
   }
 }
 
-/// The quote of the hour, with a like (kept on the phone) and a share button.
+/// The quote of the hour, with a like (saved on the server, so it follows the
+/// account) and a share button.
 class _QuoteCard extends ConsumerStatefulWidget {
   const _QuoteCard({required this.quote});
   final DashboardQuote quote;
@@ -264,53 +304,62 @@ class _QuoteCard extends ConsumerStatefulWidget {
 }
 
 class _QuoteCardState extends ConsumerState<_QuoteCard> {
-  static const _cacheKey = 'liked_quotes';
-  bool _liked = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadLiked();
-  }
+  late bool _liked = widget.quote.liked;
+  late String? _key = widget.quote.key;
+  bool _busy = false;
 
   @override
   void didUpdateWidget(covariant _QuoteCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.quote.text != widget.quote.text) _loadLiked();
-  }
-
-  Future<List<Map<String, dynamic>>> _readAll() async {
-    try {
-      final raw = await ref.read(storageServiceProvider).readCache(_cacheKey);
-      if (raw == null) return [];
-      return (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    } catch (_) {
-      return [];
+    // A new quote (next hour) or a fresher answer from the server: start from it.
+    final q = widget.quote;
+    if (oldWidget.quote.text != q.text ||
+        oldWidget.quote.liked != q.liked ||
+        oldWidget.quote.key != q.key) {
+      _liked = q.liked;
+      _key = q.key;
     }
-  }
-
-  Future<void> _loadLiked() async {
-    final all = await _readAll();
-    final liked = all.any((e) => e['text'] == widget.quote.text);
-    if (mounted) setState(() => _liked = liked);
   }
 
   Future<void> _toggleLike() async {
+    if (_busy) return;
     final q = widget.quote;
-    final nowLiked = !_liked;
-    setState(() => _liked = nowLiked); // instant feedback, saved right after
-    final all = await _readAll();
-    all.removeWhere((e) => e['text'] == q.text);
-    if (nowLiked) {
-      all.add({'text': q.text, 'source': q.source, 'at': DateTime.now().toIso8601String()});
+    final wasLiked = _liked;
+    setState(() {
+      _liked =
+          !wasLiked; // instant feedback, undone below if the server says no
+      _busy = true;
+    });
+    try {
+      final api = ref.read(likedQuotesApiProvider);
+      if (wasLiked) {
+        final key = _key;
+        if (key != null) await api.unlike(key);
+      } else {
+        _key = await api.like(text: q.text, source: q.source);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _liked = wasLiked);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(tr("Couldn't save that. Check your connection."))),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    await ref.read(storageServiceProvider).writeCache(_cacheKey, jsonEncode(all));
   }
 
-  void _share() {
+  Future<void> _share() async {
     final q = widget.quote;
-    final text = q.source.isEmpty ? '"${q.text}"' : '"${q.text}"\n— ${q.source}';
-    Share.share(text);
+    final text =
+        q.source.isEmpty ? '"${q.text}"' : '"${q.text}"\n— ${q.source}';
+    final opened = await ShareService.shareText(text);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Copied to clipboard'))),
+      );
+    }
   }
 
   @override
@@ -349,7 +398,8 @@ class _QuoteCardState extends ConsumerState<_QuoteCard> {
                 iconSize: 20,
                 visualDensity: VisualDensity.compact,
                 tooltip: tr('Share'),
-                icon: const Icon(Icons.share_outlined, color: AppColors.textMuted),
+                icon: const Icon(Icons.share_outlined,
+                    color: AppColors.textMuted),
                 onPressed: _share,
               ),
             ],
@@ -368,13 +418,17 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+      style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary),
     );
   }
 }
 
 class _StatPill extends StatelessWidget {
-  const _StatPill({required this.icon, required this.label, required this.value});
+  const _StatPill(
+      {required this.icon, required this.label, required this.value});
 
   final String icon;
   final String label;
@@ -388,8 +442,11 @@ class _StatPill extends StatelessWidget {
         children: [
           Text(icon, style: const TextStyle(fontSize: 12)),
           const SizedBox(height: 6),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(label,
+              style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
         ],
       ),
     );
@@ -409,19 +466,28 @@ class _ActiveBlockCard extends StatelessWidget {
           Container(
             width: 10,
             height: 10,
-            decoration: const BoxDecoration(color: AppColors.violet, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+                color: AppColors.violet, shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('CURRENT', style: TextStyle(fontSize: 11, color: AppColors.violet, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                const Text('CURRENT',
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.violet,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6)),
                 const SizedBox(height: 2),
-                Text(block.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(block.name,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w600)),
                 Text(
                   '${_trimSeconds(block.timeStart)} – ${_trimSeconds(block.timeEnd)}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -442,10 +508,12 @@ class _BlocksTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (blocks.isEmpty) {
-      return const Text('No blocks scheduled for today.', style: TextStyle(color: AppColors.textMuted));
+      return const Text('No blocks scheduled for today.',
+          style: TextStyle(color: AppColors.textMuted));
     }
 
-    final sorted = [...blocks]..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+    final sorted = [...blocks]
+      ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
 
     return SizedBox(
       height: 76,
@@ -467,8 +535,11 @@ class _BlockSquare extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCurrent = block.isCurrent;
     final statusColor = AppColors.statusColor(block.status);
-    final squareColor = isCurrent ? AppColors.violet : statusColor.withOpacity(block.status == 'pending' ? 0.14 : 0.22);
-    final borderColor = isCurrent ? AppColors.violet : statusColor.withOpacity(0.4);
+    final squareColor = isCurrent
+        ? AppColors.violet
+        : statusColor.withOpacity(block.status == 'pending' ? 0.14 : 0.22);
+    final borderColor =
+        isCurrent ? AppColors.violet : statusColor.withOpacity(0.4);
 
     return InkWell(
       borderRadius: BorderRadius.circular(14),
@@ -489,7 +560,8 @@ class _BlockSquare extends StatelessWidget {
                 ? Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                        color: Colors.white, shape: BoxShape.circle),
                   )
                 : null,
           ),
@@ -511,7 +583,8 @@ class _BlockSquare extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) {
         return Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -522,7 +595,9 @@ class _BlockSquare extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(block.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    child: Text(block.name,
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w700)),
                   ),
                   StatusBadge(status: block.status),
                 ],
@@ -530,11 +605,14 @@ class _BlockSquare extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '${_trimSeconds(block.timeStart)} – ${_trimSeconds(block.timeEnd)}',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
               if (block.description.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                Text(block.description, style: const TextStyle(color: AppColors.textSecondary, height: 1.4)),
+                Text(block.description,
+                    style: const TextStyle(
+                        color: AppColors.textSecondary, height: 1.4)),
               ],
             ],
           ),
@@ -556,9 +634,12 @@ class _ProjectRow extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(project.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(project.name,
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
-            Text('${project.tasksDone}/${project.tasksTotal}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            Text('${project.tasksDone}/${project.tasksTotal}',
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ],
         ),
         const SizedBox(height: 8),
@@ -577,7 +658,11 @@ class _ProjectRow extends StatelessWidget {
 }
 
 class _HealthChip extends ConsumerStatefulWidget {
-  const _HealthChip({required this.label, required this.field, required this.ok, required this.icon});
+  const _HealthChip(
+      {required this.label,
+      required this.field,
+      required this.ok,
+      required this.icon});
 
   final String label;
   final String field; // 'sleep' | 'exercise' | 'food'
@@ -595,10 +680,13 @@ class _HealthChipState extends ConsumerState<_HealthChip> {
     if (_isUpdating) return;
     setState(() => _isUpdating = true);
     try {
-      await ref.read(healthProvider.notifier).toggle(field: widget.field, value: !widget.ok);
+      await ref
+          .read(healthProvider.notifier)
+          .toggle(field: widget.field, value: !widget.ok);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not save: $e')));
       }
     } finally {
       if (mounted) setState(() => _isUpdating = false);
@@ -621,10 +709,16 @@ class _HealthChipState extends ConsumerState<_HealthChip> {
         child: Column(
           children: [
             _isUpdating
-                ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: color))
+                ? SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2.2, color: color))
                 : Icon(widget.icon, color: color, size: 20),
             const SizedBox(height: 6),
-            Text(widget.label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(widget.label,
+                style: TextStyle(
+                    color: color, fontSize: 12, fontWeight: FontWeight.w600)),
           ],
         ),
       ),

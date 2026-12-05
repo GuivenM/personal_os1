@@ -3,6 +3,19 @@
 // `kEn*` translates the few French source texts (recap screen, API messages).
 
 const Map<String, String> kFrExact = {
+  'Email': 'Email',
+  'Enter your email': 'Saisis ton email',
+  'Enter a valid email address': 'Saisis une adresse email valide',
+  'Couldn\'t save that. Check your connection.': 'Impossible d\'enregistrer. Vérifie ta connexion.',
+  'What do you want to work on?': 'Sur quoi veux-tu avancer ?',
+  'Tap what feels like you. Your space is built around your picks.': 'Touche ce qui te ressemble. Ton espace se construit autour de tes choix.',
+  'Pick as many as you like': 'Choisis-en autant que tu veux',
+  'Decide later': 'Décider plus tard',
+  'You can change this anytime in More → Choose modules.': 'Tu pourras changer à tout moment dans Plus → Choisir les modules.',
+  'Finish more books. Keep every line that moves you.': 'Termine plus de livres. Garde chaque ligne qui te touche.',
+  'Empty your head onto the page, a few minutes a day.': 'Vide ta tête sur la page, quelques minutes par jour.',
+  'Know where you are heading, and check you are still on the road.': 'Sache où tu vas, et vérifie que tu es toujours sur la route.',
+  'Count the days you have won, one clean streak at a time.': 'Compte les jours gagnés, une série à la fois.',
   'Books': 'Livres',
   'Reading list and progress': 'Liste de lecture et progression',
   'Journal': 'Journal',
@@ -480,10 +493,12 @@ const Map<String, String> kFrExact = {
   'A word to finish': 'Un mot pour finir',
   'Thanks for showing up. See you next month.':
       'Merci d\'être là. À bientôt, le mois prochain.',
+  'Copied to clipboard' : 'Copier dans le presse-papiers' 
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
 const List<List<String>> kFrPatterns = [
+  ['{#0} picked', '{#0} choisi(s)'],
   [
     'The counter restarts now, but your best run ({#0} days) and everything you built stay. If it keeps being hard to handle alone, talking to someone you trust or a professional can help.',
     'Le compteur repart maintenant, mais ta meilleure série ({#0} jours) et tout ce que tu as construit restent. Si c\'est trop dur à gérer seul(e), en parler à une personne de confiance ou à un professionnel peut aider.',
@@ -641,6 +656,11 @@ const List<List<String>> kFrPatterns = [
 ];
 
 const Map<String, String> kEnExact = {
+  'Cet email est déjà utilisé.': 'This email is already in use.',
+  'Email : adresse invalide.': 'Email: invalid address.',
+  'Email non pris en charge (migration manquante).': 'Email is not supported yet (missing migration).',
+  'Citation invalide.': 'Invalid quote.',
+  'Likes non pris en charge (migration manquante).': 'Likes are not supported yet (missing migration).',
   'Janvier': 'January',
   'Février': 'February',
   'Mars': 'March',

@@ -10,6 +10,13 @@ void main() {
     expect(AppModule.catalog.every((m) => m.onByDefaultAtSignup), isTrue);
   });
 
+  test('every catalog module has its own pitch and colour for the picker', () {
+    for (final m in AppModule.catalog) {
+      expect(m.pitch.trim(), isNotEmpty, reason: m.id);
+    }
+    expect(AppModule.catalog.map((m) => m.color).toSet().length, AppModule.catalog.length);
+  });
+
   test('retired modules are not available but their ids still resolve', () {
     for (final id in ['learning', 'music', 'health', 'spiritual']) {
       final module = AppModule.fromId(id);

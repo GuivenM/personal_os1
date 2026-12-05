@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/i18n/text.dart';
 import '../../core/models/app_module.dart';
 import '../../core/services/auth_service.dart';
-import '../../core/services/modules_provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../modules/module_picker.dart';
 
 /// Welcome tour shown once after sign-up (and again from More → How it works):
 /// the idea in three screens, then a choice of modules.
@@ -25,7 +25,9 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
-  late final Set<AppModule> _chosen = {...ref.read(enabledModulesProvider)};
+  /// Starts empty on purpose: picking is the point of this screen. Picking
+  /// nothing keeps every module on (the account default), changeable later.
+  final Set<AppModule> _chosen = {};
   int _page = 0;
   bool _finishing = false;
 
@@ -41,7 +43,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finish() async {
     if (_finishing) return;
     setState(() => _finishing = true);
-    if (!widget.replay) {
+    if (!widget.replay && _chosen.isNotEmpty) {
       try {
         await ref.read(authServiceProvider.notifier).setModules(_chosen);
       } catch (_) {
@@ -134,7 +136,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   onPressed: _finishing ? null : _next,
-                  child: Text(_isLast ? (widget.replay ? 'Done' : 'Review my week') : 'Next'),
+                  child: Text(
+                    _isLast
+                        ? (widget.replay ? 'Done' : (_chosen.isEmpty ? 'Decide later' : 'Review my week'))
+                        : 'Next',
+                  ),
                 ),
               ),
             ),
@@ -145,35 +151,55 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _modulesPage() {
+    final count = _chosen.length;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
+      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
       child: Column(
         children: [
-          const Icon(Icons.extension_outlined, size: 56, color: AppColors.violet),
-          const SizedBox(height: 12),
-          const Text(
-            'Make it yours',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-          ),
+          const Text('✨', style: TextStyle(fontSize: 44)),
           const SizedBox(height: 8),
           const Text(
-            'Pick what you want to use. You can change this anytime in More → Choose modules.',
+            'What do you want to work on?',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Tap what feels like you. Your space is built around your picks.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, height: 1.4),
           ),
-          const SizedBox(height: 12),
-          for (final m in AppModule.catalog)
-            CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              activeColor: AppColors.violet,
-              value: _chosen.contains(m),
-              onChanged: (on) => setState(() => on == true ? _chosen.add(m) : _chosen.remove(m)),
-              title: Text(m.label),
-              subtitle: Text(m.description, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          const SizedBox(height: 14),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: Container(
+              key: ValueKey(count),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: count == 0 ? AppColors.borderGlass : AppColors.violet.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                count == 0 ? 'Pick as many as you like' : '$count picked',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: count == 0 ? AppColors.textSecondary : AppColors.violet,
+                ),
+              ),
             ),
+          ),
+          const SizedBox(height: 18),
+          ModulePicker(
+            selected: _chosen,
+            onToggle: (m) => setState(() => _chosen.contains(m) ? _chosen.remove(m) : _chosen.add(m)),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'You can change this anytime in More → Choose modules.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
         ],
       ),
     );

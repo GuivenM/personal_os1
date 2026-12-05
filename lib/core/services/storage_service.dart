@@ -19,6 +19,7 @@ class StorageService implements CacheStore {
   static const _tokenKey = 'auth_token';
   static const _usernameKey = 'auth_username';
   static const _serverUrlKey = 'server_url';
+  static const _accountSeenKey = 'account_seen';
   static const _onboardingPendingKey = 'onboarding_pending';
   static const _languagePrefKey = 'app_language_pref';
   static const _languageResolvedKey = 'app_language_resolved';
@@ -35,7 +36,16 @@ class StorageService implements CacheStore {
   static const _lastStreakKey = 'streak_last_seen';
   static const _pendingCelebrationKey = 'streak_pending_celebration';
 
-  Future<void> saveToken(String token) => _storage.write(key: _tokenKey, value: token);
+  Future<void> saveToken(String token) async {
+    await _storage.write(key: _tokenKey, value: token);
+    await markAccountSeen();
+  }
+
+  /// True once an account has been used on this device. Survives logout, so
+  /// the very first launch opens on sign-up and later launches on log-in.
+  Future<bool> readAccountSeen() async => (await _storage.read(key: _accountSeenKey)) == '1';
+
+  Future<void> markAccountSeen() => _storage.write(key: _accountSeenKey, value: '1');
 
   Future<String?> readToken() => _storage.read(key: _tokenKey);
 
@@ -121,10 +131,12 @@ class StorageService implements CacheStore {
   /// the user type the server URL again.
   Future<void> clearAll() async {
     final server = await readServerUrl();
+    final accountSeen = await readAccountSeen();
     final languagePref = await readLanguagePreference();
     final languageResolved = await readResolvedLanguage();
     await _storage.deleteAll();
     if (server != null) await saveServerUrl(server);
+    if (accountSeen) await markAccountSeen();
     if (languagePref != null) await saveLanguagePreference(languagePref);
     if (languageResolved != null) await saveResolvedLanguage(languageResolved);
   }

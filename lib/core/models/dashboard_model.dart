@@ -57,15 +57,23 @@ class DashboardHealth {
 }
 
 class DashboardQuote {
-  const DashboardQuote({required this.text, required this.source});
+  const DashboardQuote({required this.text, required this.source, this.key, this.liked = false});
 
   final String text;
   final String source;
+
+  /// Server-side identity of the quote (needed to unlike it); null on older servers.
+  final String? key;
+
+  /// Whether this user already liked it.
+  final bool liked;
 
   factory DashboardQuote.fromJson(Map<String, dynamic> json) {
     return DashboardQuote(
       text: json['text'] as String? ?? '',
       source: json['source'] as String? ?? '',
+      key: json['key'] as String?,
+      liked: json['liked'] == true || json['liked'] == 1,
     );
   }
 }

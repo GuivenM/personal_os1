@@ -31,12 +31,14 @@ class AuthApi {
   }
 
   Future<AuthResult> register({
+    required String email,
     required String username,
     required String password,
     String? timezone,
     List<String>? modules,
   }) async {
     final json = await _client.post('/auth/register', body: {
+      'email': email,
       'username': username,
       'password': password,
       if (timezone != null) 'timezone': timezone,
