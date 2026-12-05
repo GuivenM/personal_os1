@@ -14,27 +14,37 @@ class ModulePicker extends StatelessWidget {
   final Set<AppModule> selected;
   final ValueChanged<AppModule> onToggle;
 
+  Widget _card(AppModule module) => _ModuleCard(
+        module: module,
+        selected: selected.contains(module),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onToggle(module);
+        },
+      );
+
+  /// Two cards per row. Each row is as tall as its tallest card, so nothing
+  /// overflows whatever the phone's font size is, and both cards of a row match.
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 0.82,
-      children: [
-        for (final module in AppModule.catalog)
-          _ModuleCard(
-            module: module,
-            selected: selected.contains(module),
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onToggle(module);
-            },
+    final modules = AppModule.catalog;
+    final rows = <Widget>[];
+    for (var i = 0; i < modules.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: 12));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _card(modules[i])),
+              const SizedBox(width: 12),
+              Expanded(child: i + 1 < modules.length ? _card(modules[i + 1]) : const SizedBox.shrink()),
+            ],
           ),
-      ],
-    );
+        ),
+      );
+    }
+    return Column(children: rows);
   }
 }
 
@@ -78,6 +88,7 @@ class _ModuleCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AnimatedContainer(
@@ -90,18 +101,14 @@ class _ModuleCard extends StatelessWidget {
                         ),
                         child: Icon(module.icon, color: color, size: 26),
                       ),
-                      const Spacer(),
+                      const SizedBox(height: 14),
                       Text(
                         module.label,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         module.pitch.isEmpty ? module.description : module.pitch,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12.5, height: 1.35, color: AppColors.textSecondary),
                       ),
                     ],

@@ -156,20 +156,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
       child: Column(
         children: [
-          const Text('✨', style: TextStyle(fontSize: 44)),
-          const SizedBox(height: 8),
+          const Text('✨', style: TextStyle(fontSize: 34)),
+          const SizedBox(height: 4),
           const Text(
             'What do you want to work on?',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, height: 1.15),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           const Text(
             'Tap what feels like you. Your space is built around your picks.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.35),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             child: Container(
@@ -189,12 +189,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           ModulePicker(
             selected: _chosen,
             onToggle: (m) => setState(() => _chosen.contains(m) ? _chosen.remove(m) : _chosen.add(m)),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           const Text(
             'You can change this anytime in More → Choose modules.',
             textAlign: TextAlign.center,

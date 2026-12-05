@@ -106,7 +106,10 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PersonalOs'),
+        title: const Text(
+          'PersonalOs',
+          style: TextStyle(color: AppColors.violet, fontWeight: FontWeight.w800),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
