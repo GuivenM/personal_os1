@@ -20,7 +20,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  final _serverController = TextEditingController();
 
   bool _isSubmitting = false;
   bool _obscurePassword = true;
@@ -32,7 +31,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (m.onByDefaultAtSignup) m,
   };
   String? _errorText;
-  String? _serverMessage;
 
   /// `open`, `invite` or `closed`; null while unknown / server unreachable.
   /// "Create an account" is only offered when the server says `open`.
@@ -44,7 +42,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    _loadServer();
+    _checkServer();
   }
 
   @override
@@ -52,18 +50,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _usernameController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
-    _serverController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadServer() async {
-    final saved = await ref.read(storageServiceProvider).readServerUrl();
-    if (mounted) _serverController.text = saved ?? '';
-    await _checkServer(silent: true);
-  }
-
-  /// Asks the server what it allows; doubles as a "can I reach it?" test.
-  Future<void> _checkServer({bool silent = false}) async {
+  /// Asks the server what it allows (sign-ups open / invite / closed).
+  /// The server address is built into the app, the user never chooses it.
+  Future<void> _checkServer() async {
     try {
       final mode = await ref.read(authApiProvider).registrationMode();
       if (!mounted) return;
@@ -71,18 +63,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _registrationMode = mode;
         _serverOutdated = false;
         if (mode != 'open') _signUp = false;
-        _serverMessage = silent ? null : 'Connected.';
       });
     } on ApiException catch (e) {
       if (!mounted) return;
-      final outdated = e.statusCode == 404;
       setState(() {
         _registrationMode = null;
-        _serverOutdated = outdated;
+        _serverOutdated = e.statusCode == 404;
         _signUp = false;
-        _serverMessage = silent
-            ? null
-            : (outdated ? 'This server is out of date: update the API to allow sign-ups.' : "Can't reach this server.");
       });
     } catch (_) {
       if (!mounted) return;
@@ -90,27 +77,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _registrationMode = null;
         _serverOutdated = false;
         _signUp = false;
-        _serverMessage = silent ? null : "Can't reach this server.";
       });
     }
-  }
-
-  Future<void> _saveServer() async {
-    final storage = ref.read(storageServiceProvider);
-    final raw = _serverController.text.trim();
-
-    if (raw.isEmpty) {
-      await storage.deleteServerUrl(); // back to the built-in server
-    } else {
-      final url = ApiClient.normalizeUrl(raw);
-      if (url == null) {
-        setState(() => _serverMessage = 'That does not look like a valid address.');
-        return;
-      }
-      await storage.saveServerUrl(url);
-      _serverController.text = url;
-    }
-    await _checkServer();
   }
 
   Future<void> _submit() async {
@@ -301,38 +269,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Text(_signUp ? 'I already have an account' : 'Create an account'),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  Theme(
-                    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                    child: ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      childrenPadding: const EdgeInsets.only(bottom: 8),
-                      title: const Text('Server', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
-                      children: [
-                        TextField(
-                          controller: _serverController,
-                          keyboardType: TextInputType.url,
-                          autocorrect: false,
-                          decoration: InputDecoration(
-                            labelText: tr('Server address'),
-                            hintText: ApiClient.defaultBaseUrl,
-                            helperText: tr('Leave empty to use the default server.'),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            OutlinedButton(onPressed: _saveServer, child: const Text('Save & test')),
-                            const SizedBox(width: 12),
-                            if (_serverMessage != null)
-                              Expanded(
-                                child: Text(_serverMessage!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

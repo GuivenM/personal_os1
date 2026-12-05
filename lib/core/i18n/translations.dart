@@ -126,6 +126,8 @@ const Map<String, String> kFrExact = {
   'Phase': 'Phase',
   'Add book': 'Ajouter le livre',
   'Dashboard': 'Tableau de bord',
+  'Like': 'J\'aime',
+  'Share': 'Partager',
   'Log out': 'Se déconnecter',
   'Could not load your dashboard.':
       'Impossible de charger ton tableau de bord.',

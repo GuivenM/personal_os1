@@ -144,9 +144,20 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
-        child: CircularProgressIndicator(color: AppColors.violet),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset('assets/branding/logo_mark.png', height: 96, width: 96),
+            const SizedBox(height: 28),
+            const SizedBox(
+              height: 24,
+              width: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.violet),
+            ),
+          ],
+        ),
       ),
     );
   }

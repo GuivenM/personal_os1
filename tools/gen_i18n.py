@@ -73,7 +73,7 @@ FR = [
 ("Could not add this book.","Impossible d'ajouter ce livre."),("Add a book","Ajouter un livre"),
 ("Title","Titre"),("Author","Auteur"),("Phase","Phase"),("Add book","Ajouter le livre"),
 # dashboard
-("Dashboard","Tableau de bord"),("Log out","Se déconnecter"),("Could not load your dashboard.","Impossible de charger ton tableau de bord."),
+("Dashboard","Tableau de bord"),("Like","J'aime"),("Share","Partager"),("Log out","Se déconnecter"),("Could not load your dashboard.","Impossible de charger ton tableau de bord."),
 ("Hello.","Bonjour."),
 ("{#0} block(s) left · {#1} completed","{#0} bloc(s) restant(s) · {#1} terminé(s)"),
 ("{#0} blocks left · {#1} completed","{#0} bloc(s) restant(s) · {#1} terminé(s)"),

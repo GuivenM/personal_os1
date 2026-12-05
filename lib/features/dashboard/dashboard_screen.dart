@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'dart:convert';
 
@@ -96,7 +97,7 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: const Text('PersonalOs'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -246,25 +247,115 @@ class _DashboardBody extends ConsumerWidget {
 
         if (dashboard.quote != null && dashboard.quote!.text.isNotEmpty) ...[
           const SizedBox(height: 22),
-          GlassCard(
-            child: Column(
-              children: [
-                Text(
-                  '"${dashboard.quote!.text}"',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontStyle: FontStyle.italic, height: 1.4),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '— ${dashboard.quote!.source}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
+          _QuoteCard(quote: dashboard.quote!),
         ],
       ],
+    );
+  }
+}
+
+/// The quote of the hour, with a like (kept on the phone) and a share button.
+class _QuoteCard extends ConsumerStatefulWidget {
+  const _QuoteCard({required this.quote});
+  final DashboardQuote quote;
+
+  @override
+  ConsumerState<_QuoteCard> createState() => _QuoteCardState();
+}
+
+class _QuoteCardState extends ConsumerState<_QuoteCard> {
+  static const _cacheKey = 'liked_quotes';
+  bool _liked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLiked();
+  }
+
+  @override
+  void didUpdateWidget(covariant _QuoteCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.quote.text != widget.quote.text) _loadLiked();
+  }
+
+  Future<List<Map<String, dynamic>>> _readAll() async {
+    try {
+      final raw = await ref.read(storageServiceProvider).readCache(_cacheKey);
+      if (raw == null) return [];
+      return (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> _loadLiked() async {
+    final all = await _readAll();
+    final liked = all.any((e) => e['text'] == widget.quote.text);
+    if (mounted) setState(() => _liked = liked);
+  }
+
+  Future<void> _toggleLike() async {
+    final q = widget.quote;
+    final nowLiked = !_liked;
+    setState(() => _liked = nowLiked); // instant feedback, saved right after
+    final all = await _readAll();
+    all.removeWhere((e) => e['text'] == q.text);
+    if (nowLiked) {
+      all.add({'text': q.text, 'source': q.source, 'at': DateTime.now().toIso8601String()});
+    }
+    await ref.read(storageServiceProvider).writeCache(_cacheKey, jsonEncode(all));
+  }
+
+  void _share() {
+    final q = widget.quote;
+    final text = q.source.isEmpty ? '"${q.text}"' : '"${q.text}"\n— ${q.source}';
+    Share.share(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = widget.quote;
+    return GlassCard(
+      child: Column(
+        children: [
+          Text(
+            '"${q.text}"',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontStyle: FontStyle.italic, height: 1.4),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '— ${q.source}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                iconSize: 20,
+                visualDensity: VisualDensity.compact,
+                tooltip: tr('Like'),
+                icon: Icon(
+                  _liked ? Icons.favorite : Icons.favorite_border,
+                  color: _liked ? Colors.redAccent : AppColors.textMuted,
+                ),
+                onPressed: _toggleLike,
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                iconSize: 20,
+                visualDensity: VisualDensity.compact,
+                tooltip: tr('Share'),
+                icon: const Icon(Icons.share_outlined, color: AppColors.textMuted),
+                onPressed: _share,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -46,11 +46,11 @@ class ApiClient {
   })  : _storage = storageService,
         _http = httpClient ?? http.Client();
 
-  /// Built-in server. Override at build time with
-  /// `--dart-define=API_BASE_URL=https://your.server/api`, or at runtime from
-  /// the login screen ("Server"), which is stored on the device.
+  /// Built-in server: the app always talks to this address, the user never
+  /// picks one. Override at build time only, with
+  /// `--dart-define=API_BASE_URL=https://your.server`.
   static const String defaultBaseUrl =
-      String.fromEnvironment('API_BASE_URL', defaultValue: 'https://test.greentechnos.com/api');
+      String.fromEnvironment('API_BASE_URL', defaultValue: 'https://personalos.avd-cg.org');
 
   /// Turns whatever the user typed into a clean base URL
   /// (adds https://, drops trailing slashes). Null if it isn't usable.
@@ -75,8 +75,8 @@ class ApiClient {
   /// l'état d'authentification et de rediriger vers /login.
   void Function()? onUnauthorized;
 
-  /// Server chosen by the user, else the built-in one.
-  Future<String> _currentBase() async => (await _storage.readServerUrl()) ?? baseUrl;
+  /// Always the built-in server (an address saved by an older build is ignored).
+  Future<String> _currentBase() async => baseUrl;
 
   Uri _uri(String base, String path, [Map<String, dynamic>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
