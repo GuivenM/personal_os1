@@ -62,4 +62,17 @@ class ScheduleBlock {
       isCurrent: isCurrent ?? this.isCurrent,
     );
   }
+
+  /// Orders blocks by start time (HH:mm or HH:mm:ss), then by orderIndex.
+  static int compareByStart(ScheduleBlock a, ScheduleBlock b) {
+    int minutes(String t) {
+      final p = t.split(':');
+      final h = p.isNotEmpty ? int.tryParse(p[0]) : null;
+      final m = p.length > 1 ? int.tryParse(p[1]) : null;
+      return (h ?? 0) * 60 + (m ?? 0);
+    }
+
+    final byTime = minutes(a.timeStart).compareTo(minutes(b.timeStart));
+    return byTime != 0 ? byTime : a.orderIndex.compareTo(b.orderIndex);
+  }
 }

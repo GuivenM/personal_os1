@@ -20,7 +20,7 @@ class ScheduleDayResponse {
       blocks: (json['blocks'] as List<dynamic>? ?? [])
           .map((e) => ScheduleBlock.fromJson(e as Map<String, dynamic>))
           .toList()
-        ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex)),
+        ..sort((a, b) => ScheduleBlock.compareByStart(a, b)),
     );
   }
 
@@ -52,7 +52,7 @@ class WeekDay {
       blocks: (json['blocks'] as List<dynamic>? ?? [])
           .map((e) => ScheduleBlock.fromJson(e as Map<String, dynamic>))
           .toList()
-        ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex)),
+        ..sort((a, b) => ScheduleBlock.compareByStart(a, b)),
     );
   }
 }

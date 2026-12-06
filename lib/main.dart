@@ -15,14 +15,34 @@ import 'features/auth/login_screen.dart';
 import 'features/auth/pin_setup_screen.dart';
 import 'features/shell/main_shell.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // In a release build, anything that throws before runApp leaves a blank
+  // screen and no visible error. So each start-up step is guarded: the app
+  // opens even if one of them fails, and the reason goes to the log
+  // (`adb logcat`, tag "flutter") instead of disappearing.
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('FlutterError: ${details.exceptionAsString()}');
+  };
+
   // Language first: notification channels and texts depend on it.
-  await initLanguage(StorageService());
+  try {
+    await initLanguage(StorageService());
+  } catch (e, st) {
+    debugPrint('initLanguage failed: $e\n$st');
+  }
+
   // Requests the notification permission on first launch and sets up the
   // local timezone; scheduling itself happens once the Dashboard loads
   // today's blocks (see dashboard_screen.dart).
-  await NotificationService.instance.init();
+  try {
+    await NotificationService.instance.init();
+  } catch (e, st) {
+    debugPrint('NotificationService.init failed: $e\n$st');
+  }
+
   runApp(const ProviderScope(child: PersonalOsApp()));
 }
 

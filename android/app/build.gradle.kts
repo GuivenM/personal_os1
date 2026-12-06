@@ -32,6 +32,13 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+
+            // R8 (code shrinking) is on by default for release builds. It can strip
+            // classes that plugins load by reflection (secure storage, local
+            // notifications...), which shows up only in release, as a blank screen.
+            // Off until proper keep rules are written.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

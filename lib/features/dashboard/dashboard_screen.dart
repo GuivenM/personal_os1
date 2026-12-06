@@ -516,7 +516,7 @@ class _BlocksTimeline extends StatelessWidget {
     }
 
     final sorted = [...blocks]
-      ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+      ..sort((a, b) => ScheduleBlock.compareByStart(a, b));
 
     return SizedBox(
       height: 76,
