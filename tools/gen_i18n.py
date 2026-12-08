@@ -309,6 +309,24 @@ FR = [
 ("Know where you are heading, and check you are still on the road.","Sache où tu vas, et vérifie que tu es toujours sur la route."),
 ("Count the days you have won, one clean streak at a time.","Compte les jours gagnés, une série à la fois."),
 ("{#0} picked","{#0} choisi(s)"),
+# forgot password / delete account
+("Forgot password?","Mot de passe oublié ?"),("Forgot password","Mot de passe oublié"),
+("Enter the email of your account. We will send you a 6-digit code.","Saisis l'email de ton compte. Nous t'enverrons un code à 6 chiffres."),
+("Enter the 6-digit code from your email and choose a new password.","Saisis le code à 6 chiffres reçu par email et choisis un nouveau mot de passe."),
+("If an account exists for this email, a code was just sent. It is valid for 15 minutes.","Si un compte existe pour cet email, un code vient d'être envoyé. Il est valable 15 minutes."),
+("6-digit code","Code à 6 chiffres"),("Enter the 6-digit code","Saisis le code à 6 chiffres"),
+("New password","Nouveau mot de passe"),("Change password","Changer le mot de passe"),
+("Send code","Envoyer le code"),("Send a new code","Renvoyer un code"),
+("Password updated. Log in with your new password.","Mot de passe mis à jour. Connecte-toi avec ton nouveau mot de passe."),
+("Delete account","Supprimer le compte"),("Delete account?","Supprimer le compte ?"),
+("Enter your password to confirm","Saisis ton mot de passe pour confirmer"),
+("Your account and all your data (schedule, streaks, books, journal and the rest) will be deleted after a grace period. Log in again before then and tap Keep my account to cancel.","Ton compte et toutes tes données (planning, séries, livres, journal et le reste) seront supprimés après un délai de grâce. Reconnecte-toi avant et touche « Garder mon compte » pour annuler."),
+("Only anonymous information is kept, nothing that identifies you: which quotes were liked, and general usage numbers such as the modules used.","Seules des informations anonymes sont conservées, rien qui t'identifie : les citations aimées et des chiffres d'usage généraux comme les modules utilisés."),
+("Delete my account","Supprimer mon compte"),
+("Your account will be deleted on {0}. Log in again before then to keep it.","Ton compte sera supprimé le {0}. Reconnecte-toi avant cette date pour le garder."),
+("Your account will be deleted on {0}.","Ton compte sera supprimé le {0}."),
+("Keep my account","Garder mon compte"),
+
 ]
 # Generic compositions: identity, but their parts get translated.
 FR_COMPOSE = ["{0} · {1} · {2}","{0} · {1}","{0}, {1}","{0} {#1}","Phase {0} · {1}"]
@@ -326,6 +344,10 @@ EN = [
 ("Pratiques spirituelles","Spiritual practices"),("Projets","Projects"),("{0} — {#1}j","{0} — {#1}d"),
 ("Bonjour","Good morning"),("Bon après-midi","Good afternoon"),("Bonsoir","Good evening"),
 # API messages
+("Code invalide ou expiré.","Invalid or expired code."),("Mot de passe incorrect.","Incorrect password."),
+("Mot de passe requis.","Password is required."),("Mot de passe mis à jour.","Password updated."),
+("Suppression programmée.","Deletion scheduled."),("Suppression annulée.","Deletion cancelled."),("Email : adresse invalide.","Email: invalid address."),
+("Si un compte existe pour cet email, un code vient d'être envoyé.","If an account exists for this email, a code was just sent."),
 ("Identifiants incorrects.","Incorrect username or password."),("Données invalides.","Invalid data."),
 ("Username et mot de passe requis.","Username and password are required."),("Ce username est déjà utilisé.","This username is already taken."),
 ("Les inscriptions sont fermées.","Registration is closed."),

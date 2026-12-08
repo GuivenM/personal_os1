@@ -75,4 +75,39 @@ class ScheduleBlock {
     final byTime = minutes(a.timeStart).compareTo(minutes(b.timeStart));
     return byTime != 0 ? byTime : a.orderIndex.compareTo(b.orderIndex);
   }
+
+  static int _toMinutes(String t) {
+    final p = t.split(':');
+    final h = p.isNotEmpty ? int.tryParse(p[0]) : null;
+    final m = p.length > 1 ? int.tryParse(p[1]) : null;
+    return (h ?? 0) * 60 + (m ?? 0);
+  }
+
+  static String _toTime(int minutes) =>
+      '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}:00';
+
+  /// Re-times [newOrder] after a drag and drop. [oldSorted] is the same day's
+  /// blocks sorted by start time, before the move. The day still starts at the
+  /// same time; every block keeps its own duration and the gap that followed
+  /// each position is kept. Returns null if the result would pass midnight.
+  static List<ScheduleBlock>? reflow(List<ScheduleBlock> newOrder, List<ScheduleBlock> oldSorted) {
+    if (newOrder.isEmpty || oldSorted.length != newOrder.length) return null;
+    final gaps = <int>[
+      for (var i = 0; i < oldSorted.length - 1; i++)
+        (_toMinutes(oldSorted[i + 1].timeStart) - _toMinutes(oldSorted[i].timeEnd))
+            .clamp(0, 24 * 60),
+    ];
+    var cursor = _toMinutes(oldSorted.first.timeStart);
+    final result = <ScheduleBlock>[];
+    for (var i = 0; i < newOrder.length; i++) {
+      final b = newOrder[i];
+      final duration = _toMinutes(b.timeEnd) - _toMinutes(b.timeStart);
+      final start = cursor;
+      final end = start + duration;
+      if (end > 24 * 60 - 1) return null;
+      result.add(b.copyWith(timeStart: _toTime(start), timeEnd: _toTime(end), orderIndex: i + 1));
+      cursor = end + (i < gaps.length ? gaps[i] : 0);
+    }
+    return result;
+  }
 }

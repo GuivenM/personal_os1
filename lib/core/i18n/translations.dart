@@ -494,10 +494,31 @@ const Map<String, String> kFrExact = {
   'Thanks for showing up. See you next month.':
       'Merci d\'être là. À bientôt, le mois prochain.',
   'Copied to clipboard' : 'Copier dans le presse-papiers' 
+  'Forgot password?': 'Mot de passe oublié ?',
+  'Forgot password': 'Mot de passe oublié',
+  'Enter the email of your account. We will send you a 6-digit code.': 'Saisis l\'email de ton compte. Nous t\'enverrons un code à 6 chiffres.',
+  'Enter the 6-digit code from your email and choose a new password.': 'Saisis le code à 6 chiffres reçu par email et choisis un nouveau mot de passe.',
+  'If an account exists for this email, a code was just sent. It is valid for 15 minutes.': 'Si un compte existe pour cet email, un code vient d\'être envoyé. Il est valable 15 minutes.',
+  '6-digit code': 'Code à 6 chiffres',
+  'Enter the 6-digit code': 'Saisis le code à 6 chiffres',
+  'New password': 'Nouveau mot de passe',
+  'Change password': 'Changer le mot de passe',
+  'Send code': 'Envoyer le code',
+  'Send a new code': 'Renvoyer un code',
+  'Password updated. Log in with your new password.': 'Mot de passe mis à jour. Connecte-toi avec ton nouveau mot de passe.',
+  'Delete account': 'Supprimer le compte',
+  'Delete account?': 'Supprimer le compte ?',
+  'Enter your password to confirm': 'Saisis ton mot de passe pour confirmer',
+  'Your account and all your data (schedule, streaks, books, journal and the rest) will be deleted after a grace period. Log in again before then and tap Keep my account to cancel.': 'Ton compte et toutes tes données (planning, séries, livres, journal et le reste) seront supprimés après un délai de grâce. Reconnecte-toi avant et touche « Garder mon compte » pour annuler.',
+  'Only anonymous information is kept, nothing that identifies you: which quotes were liked, and general usage numbers such as the modules used.': 'Seules des informations anonymes sont conservées, rien qui t\'identifie : les citations aimées et des chiffres d\'usage généraux comme les modules utilisés.',
+  'Delete my account': 'Supprimer mon compte',
+  'Keep my account': 'Garder mon compte',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
 const List<List<String>> kFrPatterns = [
+  ['Your account will be deleted on {0}. Log in again before then to keep it.', 'Ton compte sera supprimé le {0}. Reconnecte-toi avant cette date pour le garder.'],
+  ['Your account will be deleted on {0}.', 'Ton compte sera supprimé le {0}.'],
   ['{#0} picked', '{#0} choisi(s)'],
   [
     'The counter restarts now, but your best run ({#0} days) and everything you built stay. If it keeps being hard to handle alone, talking to someone you trust or a professional can help.',
@@ -734,6 +755,13 @@ const Map<String, String> kEnExact = {
   'Erreur réseau : impossible de contacter le serveur.':
       'Network error: could not reach the server.',
   'Route inconnue.': 'Unknown route.',
+  'Code invalide ou expiré.': 'Invalid or expired code.',
+  'Mot de passe incorrect.': 'Incorrect password.',
+  'Mot de passe requis.': 'Password is required.',
+  'Mot de passe mis à jour.': 'Password updated.',
+  'Suppression programmée.': 'Deletion scheduled.',
+  'Suppression annulée.': 'Deletion cancelled.',
+  'Si un compte existe pour cet email, un code vient d\'être envoyé.': 'If an account exists for this email, a code was just sent.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.

@@ -8,6 +8,7 @@ import '../../core/models/app_module.dart';
 import '../../core/offline/offline_providers.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/modules_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../books/books_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../more/more_screen.dart';
@@ -118,14 +119,77 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
 
     return Scaffold(
       body: IndexedStack(index: index, children: [for (final t in tabs) t.screen]),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: index,
-        onTap: (value) {
-          // Stats are only fetched once: refresh them each time the tab is opened.
-          if (tabs[value].screen is StatsScreen) ref.invalidate(scheduleStatsProvider);
-          setState(() => _index = value);
-        },
-        items: [for (final t in tabs) t.item],
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _PendingDeletionBanner(),
+          BottomNavigationBar(
+            currentIndex: index,
+            onTap: (value) {
+              // Stats are only fetched once: refresh them each time the tab is opened.
+              if (tabs[value].screen is StatsScreen) ref.invalidate(scheduleStatsProvider);
+              setState(() => _index = value);
+            },
+            items: [for (final t in tabs) t.item],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown while the account is scheduled for deletion: says when, and lets the
+/// user keep the account.
+class _PendingDeletionBanner extends ConsumerStatefulWidget {
+  const _PendingDeletionBanner();
+
+  @override
+  ConsumerState<_PendingDeletionBanner> createState() => _PendingDeletionBannerState();
+}
+
+class _PendingDeletionBannerState extends ConsumerState<_PendingDeletionBanner> {
+  bool _busy = false;
+
+  String _day(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  Future<void> _keep() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(authServiceProvider.notifier).restoreAccount();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Something went wrong. Please try again.'))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final date = ref.watch(authServiceProvider.select((s) => s.user?.deletionDate));
+    if (date == null) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      color: AppColors.rouge.withOpacity(0.18),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              tr('Your account will be deleted on {0}.', [_day(date)]),
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+          TextButton(
+            onPressed: _busy ? null : _keep,
+            child: Text(tr('Keep my account')),
+          ),
+        ],
       ),
     );
   }

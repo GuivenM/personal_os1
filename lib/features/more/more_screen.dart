@@ -21,6 +21,8 @@ import '../recap/recap_months_screen.dart';
 import '../spiritual/spiritual_screen.dart';
 import '../vision/vision_screen.dart';
 import '../../core/i18n/text.dart';
+import '../../core/i18n/i18n.dart';
+import '../../core/api/api_client.dart';
 
 class _MoreItem {
   const _MoreItem({required this.label, required this.icon, this.builder, this.onTap, this.module});
@@ -187,9 +189,92 @@ class _SecuritySection extends ConsumerWidget {
             },
           ),
         ],
+        const SizedBox(height: 10),
+        _SecurityTile(
+          icon: Icons.delete_forever_outlined,
+          label: 'Delete account',
+          onTap: () => _confirmDeleteAccount(context, ref),
+        ),
       ],
     );
   }
+}
+
+/// Asks for the password, then permanently deletes the account and its data.
+Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+  final controller = TextEditingController();
+  final auth = ref.read(authServiceProvider.notifier);
+  final messenger = ScaffoldMessenger.of(context);
+  String? error;
+  var busy = false;
+
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setState) => AlertDialog(
+        title: const Text('Delete account?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Your account and all your data (schedule, streaks, books, journal and the rest) will be deleted after a grace period. Log in again before then and tap Keep my account to cancel.'),
+            const SizedBox(height: 10),
+            const Text('Only anonymous information is kept, nothing that identifies you: which quotes were liked, and general usage numbers such as the modules used.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              obscureText: true,
+              autofocus: true,
+              decoration: InputDecoration(labelText: tr('Enter your password to confirm')),
+            ),
+            if (error != null) ...[
+              const SizedBox(height: 10),
+              Text(error!, style: const TextStyle(color: AppColors.rouge, fontSize: 13)),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: busy ? null : () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: busy
+                ? null
+                : () async {
+                    if (controller.text.isEmpty) {
+                      setState(() => error = tr('Enter your password'));
+                      return;
+                    }
+                    setState(() {
+                      busy = true;
+                      error = null;
+                    });
+                    try {
+                      final scheduledAt = await auth.deleteAccount(password: controller.text);
+                      if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                      final d = DateTime.tryParse((scheduledAt ?? '').replaceFirst(' ', 'T'));
+                      final day = d == null
+                          ? ''
+                          : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+                      messenger.showSnackBar(SnackBar(
+                        content: Text(tr('Your account will be deleted on {0}. Log in again before then to keep it.', [day])),
+                      ));
+                    } catch (e) {
+                      setState(() {
+                        busy = false;
+                        error = e is ApiException ? e.toString() : tr('Something went wrong. Please try again.');
+                      });
+                    }
+                  },
+            child: const Text('Delete my account', style: TextStyle(color: AppColors.rouge)),
+          ),
+        ],
+      ),
+    ),
+  );
+  controller.dispose();
 }
 
 class _SecurityTile extends StatelessWidget {

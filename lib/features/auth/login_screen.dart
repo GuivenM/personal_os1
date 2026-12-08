@@ -7,6 +7,7 @@ import '../../core/services/auth_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/i18n/text.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -125,6 +126,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() => _errorText = 'Something went wrong. Please try again.');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _forgotPassword() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => ForgotPasswordScreen(
+          initialEmail: _emailController.text.trim(),
+        ),
+      ),
+    );
+    if (changed == true && mounted) {
+      setState(() {
+        _wantsSignUp = false;
+        _passwordController.clear();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Password updated. Log in with your new password.'))),
+      );
     }
   }
 
@@ -264,6 +284,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             _errorText!,
                             style: const TextStyle(color: AppColors.rouge, fontSize: 13),
                             textAlign: TextAlign.center,
+                          ),
+                        ],
+                        if (!signUp) ...[
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _isSubmitting ? null : _forgotPassword,
+                              child: const Text('Forgot password?'),
+                            ),
                           ),
                         ],
                         const SizedBox(height: 28),

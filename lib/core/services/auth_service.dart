@@ -19,6 +19,7 @@ import '../api/vision_api.dart';
 import '../models/user_model.dart';
 import '../models/app_module.dart';
 import 'device_timezone.dart';
+import 'notification_service.dart';
 import 'storage_service.dart';
 
 /// --- Core providers -------------------------------------------------
@@ -263,6 +264,31 @@ class AuthService extends StateNotifier<AuthState> {
     }
     await _storage.clearAll();
     state = const AuthState(status: AuthStatus.unauthenticated);
+  }
+
+  /// Asks the server to delete the account (password required). The deletion
+  /// only happens after a grace period; logging in again lets the user cancel
+  /// it. This phone is wiped and signed out right away. Returns the server
+  /// date of the deletion. Throws if the server refuses.
+  Future<String?> deleteAccount({required String password}) async {
+    final scheduledAt = await _authApi.deleteAccount(password: password);
+    try {
+      await NotificationService.instance.cancelAll();
+    } catch (_) {}
+    await _storage.clearAll();
+    state = const AuthState(status: AuthStatus.unauthenticated);
+    return scheduledAt;
+  }
+
+  /// Cancels a scheduled deletion ("Keep my account").
+  Future<void> restoreAccount() async {
+    await _authApi.restoreAccount();
+    final user = state.user;
+    if (user != null) {
+      final updated = user.copyWith(clearDeletion: true);
+      await _rememberUser(updated);
+      state = state.copyWith(user: updated);
+    }
   }
 
   /// Saves which optional modules the user wants and updates the app at once.

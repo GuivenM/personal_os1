@@ -209,9 +209,20 @@ class _EditTabState extends ConsumerState<EditTab> {
 
   Future<void> _handleReorder(List<ScheduleBlock> blocks, int oldIndex, int newIndex) async {
     if (newIndex > oldIndex) newIndex -= 1;
-    final reordered = [...blocks];
-    final moved = reordered.removeAt(oldIndex);
-    reordered.insert(newIndex, moved);
+    if (newIndex == oldIndex) return;
+    final moved = [...blocks];
+    final item = moved.removeAt(oldIndex);
+    moved.insert(newIndex, item);
+
+    // Moving a block also moves its time: the day is re-laid out in the new order.
+    final sortedBefore = [...blocks]..sort(ScheduleBlock.compareByStart);
+    final reordered = ScheduleBlock.reflow(moved, sortedBefore);
+    if (reordered == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This order would push the day past midnight.')),
+      );
+      return;
+    }
 
     setState(() {
       _localBlocks = reordered;
@@ -220,12 +231,14 @@ class _EditTabState extends ConsumerState<EditTab> {
 
     try {
       await ref.read(scheduleApiProvider).reorder(reordered.map((b) => b.blockId).toList());
-      ref.invalidate(todayScheduleProvider);
+      // Reload the week so times, today's blocks and reminders match the server.
+      await _reload();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not save the new order: $e')),
         );
+        await _reload();
       }
     }
   }

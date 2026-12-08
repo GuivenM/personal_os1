@@ -66,6 +66,29 @@ class AuthApi {
     await _client.post('/auth/timezone', body: {'timezone': timezone});
   }
 
+  /// POST /auth/forgot — emails a 6-digit code. The answer is the same whether
+  /// or not the address has an account.
+  Future<void> forgotPassword({required String email}) async {
+    await _client.post('/auth/forgot', body: {'email': email, 'language': I18n.lang});
+  }
+
+  /// POST /auth/reset — sets a new password using the emailed code.
+  Future<void> resetPassword({required String email, required String code, required String password}) async {
+    await _client.post('/auth/reset', body: {'email': email, 'code': code, 'password': password});
+  }
+
+  /// POST /auth/delete — schedules the deletion of the account after a grace
+  /// period. Returns the server date ("YYYY-MM-DD HH:MM:SS") of the deletion.
+  Future<String?> deleteAccount({required String password}) async {
+    final json = await _client.post('/auth/delete', body: {'password': password, 'language': I18n.lang});
+    return (json as Map<String, dynamic>)['scheduled_at'] as String?;
+  }
+
+  /// POST /auth/restore — cancels a scheduled deletion.
+  Future<void> restoreAccount() async {
+    await _client.post('/auth/restore');
+  }
+
   Future<void> logout() async {
     await _client.post('/auth/logout');
   }
