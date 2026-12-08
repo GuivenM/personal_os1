@@ -493,7 +493,7 @@ const Map<String, String> kFrExact = {
   'A word to finish': 'Un mot pour finir',
   'Thanks for showing up. See you next month.':
       'Merci d\'être là. À bientôt, le mois prochain.',
-  'Copied to clipboard' : 'Copier dans le presse-papiers' 
+  'Copied to clipboard' : 'Copier dans le presse-papiers', 
   'Forgot password?': 'Mot de passe oublié ?',
   'Forgot password': 'Mot de passe oublié',
   'Enter the email of your account. We will send you a 6-digit code.': 'Saisis l\'email de ton compte. Nous t\'enverrons un code à 6 chiffres.',
@@ -513,6 +513,11 @@ const Map<String, String> kFrExact = {
   'Only anonymous information is kept, nothing that identifies you: which quotes were liked, and general usage numbers such as the modules used.': 'Seules des informations anonymes sont conservées, rien qui t\'identifie : les citations aimées et des chiffres d\'usage généraux comme les modules utilisés.',
   'Delete my account': 'Supprimer mon compte',
   'Keep my account': 'Garder mon compte',
+  'Liked quotes': 'Citations aimées',
+  'Undo': 'Annuler',
+  'Removed from your liked quotes.': 'Retirée de tes citations aimées.',
+  'Could not load your liked quotes.': 'Impossible de charger tes citations aimées.',
+  'No liked quotes yet. Tap the heart on the quote of the hour (Dashboard) to keep it here.': 'Aucune citation aimée pour l\'instant. Touche le cœur sur la citation de l\'heure (Tableau de bord) pour la garder ici.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.

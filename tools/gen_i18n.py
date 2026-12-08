@@ -326,6 +326,10 @@ FR = [
 ("Your account will be deleted on {0}. Log in again before then to keep it.","Ton compte sera supprimé le {0}. Reconnecte-toi avant cette date pour le garder."),
 ("Your account will be deleted on {0}.","Ton compte sera supprimé le {0}."),
 ("Keep my account","Garder mon compte"),
+("Liked quotes","Citations aimées"),("Undo","Annuler"),("Remove","Retirer"),
+("Removed from your liked quotes.","Retirée de tes citations aimées."),
+("Could not load your liked quotes.","Impossible de charger tes citations aimées."),
+("No liked quotes yet. Tap the heart on the quote of the hour (Dashboard) to keep it here.","Aucune citation aimée pour l'instant. Touche le cœur sur la citation de l'heure (Tableau de bord) pour la garder ici."),
 
 ]
 # Generic compositions: identity, but their parts get translated.

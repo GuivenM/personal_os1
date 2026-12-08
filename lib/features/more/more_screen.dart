@@ -17,6 +17,7 @@ import 'language_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../music/music_screen.dart';
 import '../quit/quit_screen.dart';
+import '../quotes/liked_quotes_screen.dart';
 import '../recap/recap_months_screen.dart';
 import '../spiritual/spiritual_screen.dart';
 import '../vision/vision_screen.dart';
@@ -43,6 +44,7 @@ final _items = <_MoreItem>[
   _MoreItem(label: 'Health', icon: Icons.favorite_outline, builder: (context) => const HealthScreen(), module: AppModule.health),
   _MoreItem(label: 'Quit tracker', icon: Icons.shield_outlined, builder: (context) => const QuitScreen(), module: AppModule.quit),
   _MoreItem(label: 'Spiritual', icon: Icons.self_improvement_outlined, builder: (context) => const SpiritualScreen(), module: AppModule.spiritual),
+  _MoreItem(label: 'Liked quotes', icon: Icons.favorite_border, builder: (context) => const LikedQuotesScreen()),
   _MoreItem(label: 'Monthly recap', icon: Icons.auto_awesome_outlined, builder: (context) => const RecapMonthsScreen()),
   _MoreItem(label: 'Choose modules', icon: Icons.tune, builder: (context) => const ModulesScreen()),
   _MoreItem(label: 'Language', icon: Icons.language, builder: (context) => const LanguageScreen()),
