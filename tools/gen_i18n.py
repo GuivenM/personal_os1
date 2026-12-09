@@ -326,6 +326,15 @@ FR = [
 ("Your account will be deleted on {0}. Log in again before then to keep it.","Ton compte sera supprimé le {0}. Reconnecte-toi avant cette date pour le garder."),
 ("Your account will be deleted on {0}.","Ton compte sera supprimé le {0}."),
 ("Keep my account","Garder mon compte"),
+("My quotes","Mes citations"),
+("Add a quote","Ajouter une citation"),
+("Quote removed.","Citation retirée."),
+("Could not load your quotes.","Impossible de charger tes citations."),
+("No quotes yet. Tap the heart on the quote of the hour (Dashboard), or add one you came across with the + button.","Aucune citation pour l'instant. Touche le cœur sur la citation de l'heure (Tableau de bord), ou ajoute celle que tu as croisée avec le bouton +."),
+("Added by you","Ajoutée par toi"),
+("Type the quote first.","Écris d'abord la citation."),
+("Quote","Citation"),
+("Author or source (optional)","Auteur ou source (facultatif)"),
 ("Catch up on previous days","Rattraper les jours précédents"),
 ("Catch up","Rattrapage"),
 ("Yesterday","Hier"),
@@ -333,10 +342,7 @@ FR = [
 ("not checked yet","pas encore coché(s)"),
 ("Check the blocks you forgot to mark. You can go back 7 days.","Coche les blocs que tu as oublié de valider. Tu peux remonter de 7 jours."),
 ("Could not load this day.","Impossible de charger ce jour."),
-("Liked quotes","Citations aimées"),("Undo","Annuler"),("Remove","Retirer"),
-("Removed from your liked quotes.","Retirée de tes citations aimées."),
-("Could not load your liked quotes.","Impossible de charger tes citations aimées."),
-("No liked quotes yet. Tap the heart on the quote of the hour (Dashboard) to keep it here.","Aucune citation aimée pour l'instant. Touche le cœur sur la citation de l'heure (Tableau de bord) pour la garder ici."),
+("Undo","Annuler"),("Remove","Retirer"),
 
 ]
 # Generic compositions: identity, but their parts get translated.
@@ -357,7 +363,7 @@ EN = [
 # API messages
 ("Code invalide ou expiré.","Invalid or expired code."),("Mot de passe incorrect.","Incorrect password."),
 ("Mot de passe requis.","Password is required."),("Mot de passe mis à jour.","Password updated."),
-("Suppression programmée.","Deletion scheduled."),("Suppression annulée.","Deletion cancelled."),("Date invalide.","Invalid date."),("Date hors période (31 jours maximum).","Date out of range (31 days maximum)."),("Email : adresse invalide.","Email: invalid address."),
+("Suppression programmée.","Deletion scheduled."),("Suppression annulée.","Deletion cancelled."),("Trop de citations enregistrées (500 maximum).","Too many saved quotes (500 maximum)."),("Citation trop longue (1000 caractères maximum).","Quote too long (1000 characters maximum)."),("Citations non prises en charge (migration manquante).","Quotes are not supported yet (migration missing)."),("Date invalide.","Invalid date."),("Date hors période (31 jours maximum).","Date out of range (31 days maximum)."),("Email : adresse invalide.","Email: invalid address."),
 ("Si un compte existe pour cet email, un code vient d'être envoyé.","If an account exists for this email, a code was just sent."),
 ("Identifiants incorrects.","Incorrect username or password."),("Données invalides.","Invalid data."),
 ("Username et mot de passe requis.","Username and password are required."),("Ce username est déjà utilisé.","This username is already taken."),

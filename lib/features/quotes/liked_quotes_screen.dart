@@ -14,8 +14,10 @@ final likedQuotesProvider = FutureProvider.autoDispose<List<LikedQuote>>((ref) {
   return ref.watch(likedQuotesApiProvider).list();
 });
 
-/// Every quote the user liked from the dashboard, newest first. Tap the heart
-/// to remove one (with an Undo), or share it.
+/// "My quotes": the quotes liked from the dashboard and the ones typed in by
+/// hand (not tied to any book), newest first. Remove one (with an Undo), share
+/// it, or add your own with the + button; own quotes also join the dashboard
+/// rotation.
 class LikedQuotesScreen extends ConsumerWidget {
   const LikedQuotesScreen({super.key});
 
@@ -30,20 +32,28 @@ class LikedQuotesScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _unlike(BuildContext context, WidgetRef ref, LikedQuote q) async {
+  Future<void> _remove(BuildContext context, WidgetRef ref, LikedQuote q) async {
     final api = ref.read(likedQuotesApiProvider);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await api.unlike(q.key);
+      if (q.custom) {
+        await api.deleteOwn(q.id!);
+      } else {
+        await api.unlike(q.key);
+      }
       ref.invalidate(likedQuotesProvider);
       messenger.showSnackBar(
         SnackBar(
-          content: Text(tr('Removed from your liked quotes.')),
+          content: Text(tr('Quote removed.')),
           action: SnackBarAction(
             label: tr('Undo'),
             onPressed: () async {
               try {
-                await api.like(text: q.text, source: q.source);
+                if (q.custom) {
+                  await api.addOwn(text: q.text, source: q.source);
+                } else {
+                  await api.like(text: q.text, source: q.source);
+                }
                 ref.invalidate(likedQuotesProvider);
               } catch (_) {}
             },
@@ -57,12 +67,27 @@ class LikedQuotesScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final added = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      builder: (context) => const _AddQuoteSheet(),
+    );
+    if (added == true) ref.invalidate(likedQuotesProvider);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final quotes = ref.watch(likedQuotesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Liked quotes')),
+      appBar: AppBar(title: const Text('My quotes')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _add(context, ref),
+        icon: const Icon(Icons.add),
+        label: const Text('Add a quote'),
+      ),
       body: quotes.when(
         loading: () => const Center(child: CircularProgressIndicator(color: AppColors.violet)),
         error: (error, _) => ListView(
@@ -72,7 +97,7 @@ class LikedQuotesScreen extends ConsumerWidget {
             const Icon(Icons.cloud_off, size: 44, color: AppColors.textMuted),
             const SizedBox(height: 16),
             Text(
-              error is ApiException ? error.toString() : 'Could not load your liked quotes.',
+              error is ApiException ? error.toString() : 'Could not load your quotes.',
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.textSecondary),
             ),
@@ -94,7 +119,7 @@ class LikedQuotesScreen extends ConsumerWidget {
                 Icon(Icons.favorite_border, size: 44, color: AppColors.textMuted),
                 SizedBox(height: 16),
                 Text(
-                  'No liked quotes yet. Tap the heart on the quote of the hour (Dashboard) to keep it here.',
+                  'No quotes yet. Tap the heart on the quote of the hour (Dashboard), or add one you came across with the + button.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
@@ -104,7 +129,7 @@ class LikedQuotesScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async => ref.refresh(likedQuotesProvider.future),
             child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
               itemCount: items.length,
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
@@ -125,12 +150,12 @@ class LikedQuotesScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          if (date != null)
-                            Expanded(
-                              child: Text(_day(date), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                            )
-                          else
-                            const Spacer(),
+                          Expanded(
+                            child: Text(
+                              [if (q.custom) tr('Added by you'), if (date != null) _day(date)].join(' · '),
+                              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                            ),
+                          ),
                           IconButton(
                             tooltip: tr('Share'),
                             icon: const Icon(Icons.share_outlined, size: 20, color: AppColors.textMuted),
@@ -138,8 +163,10 @@ class LikedQuotesScreen extends ConsumerWidget {
                           ),
                           IconButton(
                             tooltip: tr('Remove'),
-                            icon: const Icon(Icons.favorite, size: 22, color: Colors.redAccent),
-                            onPressed: () => _unlike(context, ref, q),
+                            icon: q.custom
+                                ? const Icon(Icons.delete_outline, size: 22, color: AppColors.textMuted)
+                                : const Icon(Icons.favorite, size: 22, color: Colors.redAccent),
+                            onPressed: () => _remove(context, ref, q),
                           ),
                         ],
                       ),
@@ -150,6 +177,95 @@ class LikedQuotesScreen extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Bottom sheet to type in a quote and where it comes from.
+class _AddQuoteSheet extends ConsumerStatefulWidget {
+  const _AddQuoteSheet();
+
+  @override
+  ConsumerState<_AddQuoteSheet> createState() => _AddQuoteSheetState();
+}
+
+class _AddQuoteSheetState extends ConsumerState<_AddQuoteSheet> {
+  final _textController = TextEditingController();
+  final _sourceController = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    _sourceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final text = _textController.text.trim();
+    if (text.isEmpty) {
+      setState(() => _error = tr('Type the quote first.'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(likedQuotesApiProvider).addOwn(text: text, source: _sourceController.text.trim());
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = e is ApiException ? e.toString() : tr('Something went wrong. Please try again.');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Add a quote', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _textController,
+              autofocus: true,
+              minLines: 3,
+              maxLines: 6,
+              maxLength: 1000,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(labelText: tr('Quote'), alignLabelWithHint: true),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _sourceController,
+              maxLength: 255,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: tr('Author or source (optional)')),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: const TextStyle(color: AppColors.rouge, fontSize: 13)),
+            ],
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: _busy ? null : _save,
+              child: _busy
+                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                  : const Text('Save'),
+            ),
+          ],
+        ),
       ),
     );
   }
