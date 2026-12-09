@@ -702,7 +702,7 @@ class _ImportSheetState extends ConsumerState<_ImportSheet> {
             if (_replace) ...[
               const SizedBox(height: 8),
               const Text(
-                'Replace only affects the days present in your file. Their current blocks and completion history are deleted.',
+                'Replace only affects the days present in your file. Blocks with the same name are updated, the others leave your schedule. Your completion history is kept.',
                 style: TextStyle(color: AppColors.rouge, fontSize: 12),
               ),
             ],
@@ -719,7 +719,7 @@ class _ImportSheetState extends ConsumerState<_ImportSheet> {
               const SizedBox(height: 12),
               Text(
                 'Ready: ${summary.blocksToCreate} block(s) will be created (${_breakdown(summary)}).'
-                '${summary.blocksToDelete > 0 ? '\nThis deletes ${summary.blocksToDelete} existing block(s) and their history.' : ''}',
+                '${summary.blocksToDelete > 0 ? '\nThis removes ${summary.blocksToDelete} existing block(s) from your schedule. Their history is kept.' : ''}',
                 style: const TextStyle(fontSize: 13),
               ),
             ],
@@ -839,7 +839,7 @@ class _CopyDaySheetState extends ConsumerState<_CopyDaySheet> {
             if (_replace) ...[
               const SizedBox(height: 10),
               const Text(
-                'Replacing deletes the selected days\' current blocks together with their completion history.',
+                'Replacing updates the selected days\' blocks with the same name and removes the others from the schedule. Your completion history is kept.',
                 style: TextStyle(color: AppColors.rouge, fontSize: 12),
               ),
             ],
