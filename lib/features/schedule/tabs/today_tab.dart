@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/models/schedule_model.dart';
 import '../../../core/theme/app_theme.dart';
+import '../catch_up_screen.dart';
 import '../providers/schedule_providers.dart';
 import '../widgets/block_card.dart';
 import '../../../shared/widgets/offline_banner.dart';
@@ -83,6 +84,16 @@ class _TodayList extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: [
         const OfflineBanner(),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const CatchUpScreen()),
+            ),
+            icon: const Icon(Icons.history, size: 18),
+            label: const Text('Catch up on previous days'),
+          ),
+        ),
         Row(
           children: [
             Expanded(

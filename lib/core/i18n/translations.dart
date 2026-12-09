@@ -518,6 +518,13 @@ const Map<String, String> kFrExact = {
   'Removed from your liked quotes.': 'Retirée de tes citations aimées.',
   'Could not load your liked quotes.': 'Impossible de charger tes citations aimées.',
   'No liked quotes yet. Tap the heart on the quote of the hour (Dashboard) to keep it here.': 'Aucune citation aimée pour l\'instant. Touche le cœur sur la citation de l\'heure (Tableau de bord) pour la garder ici.',
+  'Catch up on previous days': 'Rattraper les jours précédents',
+  'Catch up': 'Rattrapage',
+  'Yesterday': 'Hier',
+  'No blocks on this day.': 'Aucun bloc ce jour-là.',
+  'not checked yet': 'pas encore coché(s)',
+  'Check the blocks you forgot to mark. You can go back 7 days.': 'Coche les blocs que tu as oublié de valider. Tu peux remonter de 7 jours.',
+  'Could not load this day.': 'Impossible de charger ce jour.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
@@ -767,6 +774,8 @@ const Map<String, String> kEnExact = {
   'Suppression programmée.': 'Deletion scheduled.',
   'Suppression annulée.': 'Deletion cancelled.',
   'Si un compte existe pour cet email, un code vient d\'être envoyé.': 'If an account exists for this email, a code was just sent.',
+  'Date invalide.': 'Invalid date.',
+  'Date hors période (31 jours maximum).': 'Date out of range (31 days maximum).',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.

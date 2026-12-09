@@ -11,6 +11,7 @@ import '../../../core/models/schedule_block_model.dart';
 import '../../../core/models/schedule_model.dart';
 import '../../../core/services/auth_service.dart';
 import '../../dashboard/dashboard_screen.dart' show dashboardProvider;
+import '../../stats/stats_screen.dart' show scheduleStatsProvider;
 
 /// Today's blocks, with status-update logic per the spec:
 /// - if a block has no `log_id` yet, the day hasn't been initialized —
@@ -188,6 +189,66 @@ class TodayScheduleNotifier extends StateNotifier<AsyncValue<ScheduleDayResponse
 final todayScheduleProvider =
     StateNotifierProvider.autoDispose<TodayScheduleNotifier, AsyncValue<ScheduleDayResponse>>((ref) {
   return TodayScheduleNotifier(ref);
+});
+
+/// Blocks of a past day, to check the ones that were forgotten (needs the
+/// connection, unlike today's blocks). Same two-step logic as today: a block
+/// with no `log_id` means the day was never initialized.
+class PastDayNotifier extends StateNotifier<AsyncValue<ScheduleDayResponse>> {
+  PastDayNotifier(this._ref, this.date) : super(const AsyncValue.loading()) {
+    load();
+  }
+
+  final Ref _ref;
+  final String date;
+
+  Future<void> load() async {
+    state = const AsyncValue.loading();
+    try {
+      state = AsyncValue.data(await _ref.read(scheduleApiProvider).getSchedule(date: date));
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> setStatus(ScheduleBlock block, String status) async {
+    final current = state.value;
+    if (current == null) return;
+
+    final api = _ref.read(scheduleApiProvider);
+    var blocks = current.blocks;
+    int logId;
+
+    if (block.logId == null) {
+      await api.initDay(date: date);
+      blocks = (await api.getSchedule(date: date)).blocks;
+      final match = blocks.where((b) => b.blockId == block.blockId).toList();
+      if (match.isEmpty || match.first.logId == null) {
+        throw StateError('Could not initialize this day.');
+      }
+      logId = match.first.logId!;
+    } else {
+      logId = block.logId!;
+    }
+
+    await api.updateBlockStatus(logId: logId, status: status);
+
+    state = AsyncValue.data(
+      current.copyWith(
+        blocks: [for (final b in blocks) b.blockId == block.blockId ? b.copyWith(logId: logId, status: status) : b],
+      ),
+    );
+
+    // Streak, heatmap, history and today's numbers all depend on past days.
+    _ref.invalidate(dashboardProvider);
+    _ref.invalidate(scheduleStatsProvider);
+    _ref.invalidate(scheduleHistoryProvider);
+  }
+}
+
+final pastDayScheduleProvider =
+    StateNotifierProvider.autoDispose.family<PastDayNotifier, AsyncValue<ScheduleDayResponse>, String>((ref, date) {
+  return PastDayNotifier(ref, date);
 });
 
 final weekScheduleProvider = FutureProvider.autoDispose<WeekScheduleResponse>((ref) async {
