@@ -8,22 +8,21 @@ class LikedQuotesApi {
 
   final ApiClient _client;
 
-  /// GET /liked-quotes — liked quotes and the user's own quotes, newest first.
-  Future<List<LikedQuote>> list() async {
+  /// GET /liked-quotes — "my quotes" (typed in + saved from books) and the
+  /// quotes liked from the dashboard, each newest first.
+  Future<QuotesData> list() async {
     final json = await _client.get('/liked-quotes') as Map<String, dynamic>;
-    List<LikedQuote> parse(String field, {required bool custom}) {
+    List<LikedQuote> parse(String field, {bool custom = false, bool fromBook = false}) {
       final raw = json[field] as List<dynamic>? ?? [];
-      return raw.map((e) => LikedQuote.fromJson(Map<String, dynamic>.from(e as Map), custom: custom)).toList();
+      return raw
+          .map((e) => LikedQuote.fromJson(Map<String, dynamic>.from(e as Map), custom: custom, fromBook: fromBook))
+          .toList();
     }
 
-    final own = parse('custom', custom: true);
-    String norm(String t) => t.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    final ownTexts = own.map((q) => norm(q.text)).toSet();
-    // A quote that was also liked from the dashboard is shown once, as the user's own.
-    final liked = parse('quotes', custom: false).where((q) => !ownTexts.contains(norm(q.text)));
-
     // "YYYY-MM-DD HH:MM:SS" sorts correctly as text.
-    return [...own, ...liked]..sort((a, b) => (b.likedAt ?? '').compareTo(a.likedAt ?? ''));
+    final mine = [...parse('custom', custom: true), ...parse('book', fromBook: true)]
+      ..sort((a, b) => (b.likedAt ?? '').compareTo(a.likedAt ?? ''));
+    return QuotesData(mine: mine, liked: parse('quotes'));
   }
 
   /// POST /liked-quotes with custom: true — adds a quote the user typed in.

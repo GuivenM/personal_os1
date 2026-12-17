@@ -546,6 +546,10 @@ const Map<String, String> kFrExact = {
   'skipped (all-day or overnight).': 'ignoré(s) (journée entière ou après minuit).',
   'Could not read your calendar.': 'Impossible de lire ton agenda.',
   'Select at least one calendar.': 'Choisis au moins un agenda.',
+  'Liked quotes': 'Citations aimées',
+  'From a book': 'D\'un livre',
+  'No quotes of your own yet. Add one with the + button, or save quotes from a book.': 'Aucune citation à toi pour l\'instant. Ajoute-en une avec le bouton +, ou enregistre des citations depuis un livre.',
+  'No liked quotes yet. Tap the heart on the quote of the hour (Dashboard) to keep it here.': 'Aucune citation aimée pour l\'instant. Touche le cœur sur la citation de l\'heure (Tableau de bord) pour la garder ici.',
 };
 
 /// Patterns: `{0}` = any text, `{#0}` = digits. Longest first.
