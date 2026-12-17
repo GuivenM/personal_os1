@@ -33,6 +33,9 @@ dependencies:
   # `any`: flutter_localizations pins the exact intl version of the Flutter SDK in use.
   intl: any
 
+  # Lecture de l'agenda du téléphone (import du planning depuis Google Agenda…)
+  device_calendar_plus: ^0.11.0
+
   # Confetti (livres terminés)
   confetti: ^0.7.0
 

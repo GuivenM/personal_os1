@@ -113,6 +113,38 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.14"
+  device_calendar_plus:
+    dependency: "direct main"
+    description:
+      name: device_calendar_plus
+      sha256: c465a9b74ea5621af36c8c4b3da9f29b55f44f49bbedc743ead434e425d627b3
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.0"
+  device_calendar_plus_android:
+    dependency: transitive
+    description:
+      name: device_calendar_plus_android
+      sha256: "12d695b053d4255bd6350ffca1ca02c6f5927a6d8ff63b587f00710ac17e1fd3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.10.0"
+  device_calendar_plus_ios:
+    dependency: transitive
+    description:
+      name: device_calendar_plus_ios
+      sha256: "76ec83fafe2876b6a8edd3b17ae636ef297008796f7c445e4f5d9a326f951953"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.10.0"
+  device_calendar_plus_platform_interface:
+    dependency: transitive
+    description:
+      name: device_calendar_plus_platform_interface
+      sha256: c84aff1524694fbaccab88c78ac63ccb17740907b2b093c5b1b601abbed59edf
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.9.0"
   fake_async:
     dependency: transitive
     description:
@@ -716,4 +748,4 @@ packages:
     version: "3.1.3"
 sdks:
   dart: ">=3.13.0-0 <4.0.0"
-  flutter: ">=3.38.4"
+  flutter: ">=3.44.0"

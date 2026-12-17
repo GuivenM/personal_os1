@@ -12,6 +12,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../providers/schedule_providers.dart';
+import '../widgets/calendar_import_sheet.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/i18n/text.dart';
 
@@ -579,6 +580,7 @@ class _ImportSheetState extends ConsumerState<_ImportSheet> {
   bool _replace = false;
   bool _busy = false;
   String? _error;
+  String? _note;
   List<String> _details = const [];
   ScheduleImportSummary? _summary;
 
@@ -604,6 +606,19 @@ class _ImportSheetState extends ConsumerState<_ImportSheet> {
     if (text == null || text.trim().isEmpty) return;
     _controller.text = text;
     _resetPreview();
+  }
+
+  /// Fills the box with a week of events read from the calendar on this phone.
+  Future<void> _fromCalendar() async {
+    final result = await showCalendarImportSheet(context);
+    if (result == null || !mounted) return;
+    _controller.text = result.rows.tsv;
+    _resetPreview();
+    final skipped = result.rows.skipped;
+    setState(() {
+      _note = '${result.rows.rows.length} ${tr('event(s) read from your calendar.')}'
+          '${skipped > 0 ? ' $skipped ${tr('skipped (all-day or overnight).')}' : ''}';
+    });
   }
 
   Future<void> _run({required bool dryRun}) async {
@@ -670,23 +685,41 @@ class _ImportSheetState extends ConsumerState<_ImportSheet> {
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _paste,
-              icon: const Icon(Icons.content_paste, size: 18),
-              label: const Text('Paste from clipboard'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _paste,
+                  icon: const Icon(Icons.content_paste, size: 18),
+                  label: const Text('Paste from clipboard'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _fromCalendar,
+                  icon: const Icon(Icons.calendar_month, size: 18),
+                  label: const Text('From my calendar'),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _controller,
               minLines: 5,
               maxLines: 9,
-              onChanged: (_) => _resetPreview(),
+              onChanged: (_) {
+                _resetPreview();
+                if (_note != null) setState(() => _note = null);
+              },
               style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
               decoration: const InputDecoration(
                 hintText: 'Day\tStart\tEnd\tName\tDescription\nMon-Fri\t06:30\t07:00\tWake up\t',
                 border: OutlineInputBorder(),
               ),
             ),
+            if (_note != null) ...[
+              const SizedBox(height: 6),
+              Text(_note!, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            ],
             const SizedBox(height: 12),
             SegmentedButton<bool>(
               segments: const [

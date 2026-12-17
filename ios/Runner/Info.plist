@@ -47,6 +47,10 @@
         </array>
       </dict>
     </dict>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Personal OS reads your calendar to build your weekly schedule.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Personal OS reads your calendar to build your weekly schedule.</string>
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
     <key>UILaunchStoryboardName</key>
