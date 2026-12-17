@@ -177,7 +177,7 @@ FR = [
 ("Name is required.","Le nom est obligatoire."),("End must be after start.","La fin doit être après le début."),
 ("Could not save changes.","Impossible d'enregistrer les modifications."),
 ("Delete \"{0}\"?","Supprimer « {0} » ?"),
-("This block and its completion history will be removed. This cannot be undone.","Ce bloc et son historique seront supprimés. Action irréversible."),
+("This block will be removed from your schedule. Its past history is kept.","Ce bloc sera retiré de ton planning. Son historique passé est conservé."),
 ("Could not delete the block.","Impossible de supprimer le bloc."),("New block · {0}","Nouveau bloc · {0}"),("Edit block","Modifier le bloc"),
 ("Description","Description"),("Start","Début"),("End","Fin"),("Save","Enregistrer"),("Delete block","Supprimer le bloc"),
 ("Paste some rows first.","Colle d'abord quelques lignes."),("Could not import the schedule.","Impossible d'importer le planning."),

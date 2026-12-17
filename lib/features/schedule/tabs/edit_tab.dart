@@ -428,7 +428,7 @@ class _EditBlockSheetState extends ConsumerState<_EditBlockSheet> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Delete "${block.name}"?'),
-        content: const Text('This block and its completion history will be removed. This cannot be undone.'),
+        content: const Text('This block will be removed from your schedule. Its past history is kept.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
